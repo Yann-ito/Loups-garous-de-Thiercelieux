@@ -278,7 +278,7 @@ const R={
  chasseur:{n:'Chasseur',c:'village',set:'base',w:3,d:'Quand tu meurs, tu emportes aussitôt un joueur de ton choix.'},
  cupidon:{n:'Cupidon',c:'village',set:'base',w:-2,d:'La première nuit, tu unis deux amoureux. Si l’un meurt, l’autre meurt de chagrin.'},
  petite_fille:{n:'Petite Fille',c:'village',set:'base',w:2,d:'Pendant le tour des loups, tu peux les espionner, au risque d’être repérée.'},
- voleur:{n:'Voleur',c:'village',set:'base',w:-1,d:'La première nuit, tu peux échanger ta carte contre l’une des deux cartes laissées au centre.'},
+ voleur:{n:'Voleur',c:'village',set:'base',w:-1,d:'La première nuit, tu peux prendre l’une des deux cartes du centre, que tu vois, ou échanger ta carte avec celle d’un joueur, sans la voir.'},
  salvateur:{n:'Salvateur',c:'village',set:'special',w:3,d:'Chaque nuit, tu protèges un joueur des loups. Jamais le même deux nuits de suite.'},
  ancien:{n:'Ancien',c:'village',set:'special',w:3,d:'Tu survis à la première attaque des loups. Si le village te tue, tous les villageois perdent leurs pouvoirs.'},
  idiot:{n:'Idiot du village',c:'village',set:'special',w:2,d:'Si le village vote contre toi, tu es épargné, mais tu ne votes plus.'},
@@ -356,11 +356,24 @@ function deal(){
 
 /* ---- Nuit : actions de chaque rôle ---- */
 const lost=k=>UI.info({kick:R[k].n,title:'Tu n’as plus de pouvoir',text:'Depuis que le village a tué l’Ancien, les villageois ont perdu leurs pouvoirs. Valide simplement.',ok:'Terminé'});
-async function actVoleur(x){const p=x.hs[0],[a,b]=G.extra,both=R[a].wolf&&R[b].wolf;
-  const r=await UI.choose({kick:'Voleur',title:'Les deux cartes du centre',text:'Prends l’une de ces cartes, ou garde la tienne.',list:[{id:0,label:R[a].n,sub:CAMP[R[a].c].n},{id:1,label:R[b].n,sub:CAMP[R[b].c].n}],skip:'Garder ma carte',ok:'Prendre cette carte'});
+async function actVoleur(x){const p=x.hs[0],[a,b]=G.extra;
+  const list=[{id:'c0',label:R[a].n,sub:`Carte du centre · ${CAMP[R[a].c].n}`},{id:'c1',label:R[b].n,sub:`Carte du centre · ${CAMP[R[b].c].n}`}]
+    .concat(alive().filter(q=>q!==p).map(q=>({id:'p'+q.id,label:q.name,sub:'Échanger avec sa carte, sans la voir'})));
+  const r=await UI.choose({kick:'Voleur',title:'Quelle carte voles-tu ?',text:'Prends l’une des deux cartes du centre, que tu vois, ou échange ta carte avec celle d’un joueur, sans la connaître. Tu peux aussi garder la tienne.',list,skip:'Garder ma carte',ok:'Voler cette carte'});
   if(!r.length){log(`${p.name} (Voleur) garde sa carte.`);return UI.info({kick:'Voleur',title:'Tu gardes ta carte',text:'Tu joues désormais comme un simple villageois.',ok:'Terminé'})}
-  const card=G.extra[r[0]];G.extra[r[0]]='voleur';setRole(p,card);log(`${p.name} (Voleur) prend la carte ${R[card].n}.`);
-  return UI.info({kick:'Voleur',title:'Ta nouvelle carte',html:UI.card(card),ok:'Terminé'})}
+  const id=String(r[0]);
+  if(id[0]==='c'){const i=+id[1],card=G.extra[i];G.extra[i]='voleur';setRole(p,card);log(`${p.name} (Voleur) prend la carte du centre ${R[card].n}.`);
+    return UI.info({kick:'Voleur',title:'Ta nouvelle carte',html:UI.card(card),ok:'Terminé'})}
+  const q=P(+id.slice(1)),card=q.role;setRole(p,card);setRole(q,'voleur');q.robbed=true;
+  log(`${p.name} (Voleur) échange sa carte avec ${q.name} et devient ${R[card].n}.`);
+  return UI.info({kick:'Voleur',title:`Tu as pris la carte de ${q.name}`,html:UI.card(card),ok:'Terminé'})}
+/* après le Voleur : chacun revoit sa carte en secret, pour savoir si elle a changé */
+async function villageCards(order){
+  if(cfg.night==='vocal')await UI.announce('Le village se réveille… Chacun reprend le téléphone à son tour, et regarde sa carte. Le Voleur est peut-être passé par là…','village_cartes');
+  for(const q of order){await UI.handoff(q,'Le village revoit ses cartes');
+    const note=q.robbed?'<li>Le Voleur t’a pris ta carte : tu joues maintenant comme simple villageois.</li>':'';
+    await UI.info({kick:`${q.name}, voici ta carte`,html:cardHTML(q.role,note+extraInfo(q)),ok:'Cacher ma carte'})}
+  if(cfg.night==='vocal'){UI.dark('Repose le téléphone au centre et ferme les yeux.');await UI.wait(1500);await UI.announce('Le village se rendort… Fermez les yeux.','village_dort')}}
 async function actChien(x){const p=x.hs[0];const r=await UI.choose({kick:'Chien-Loup',title:'Choisis ton camp',list:[{id:'v',label:'Rester fidèle au village'},{id:'l',label:'Rejoindre la meute',sub:'Tu te réveilleras avec les loups dès cette nuit'}],skip:'Ne rien faire',ok:'Choisir'});
   if(r[0]==='l'){p.wolf=true;log(`${p.name} (Chien-Loup) rejoint la meute.`)}else log(`${p.name} (Chien-Loup) reste au village.`)}
 async function actCupidon(x){const r=await UI.choose({kick:'Cupidon',title:'Désigne deux amoureux',text:'Tu peux te choisir toi-même.',list:opts(alive(),x.hs[0]),n:2,skip:'Ne rien faire',ok:'Unir ces deux joueurs'});
@@ -369,7 +382,6 @@ async function actCupidon(x){const r=await UI.choose({kick:'Cupidon',title:'Dés
 async function actAmoureux(x){const [a,b]=(G.lovers||[]).map(P),txt='Si l’un de vous meurt, l’autre meurt de chagrin. Si vous êtes de camps différents, vous gagnez ensemble en restant les deux derniers.';
   if(x.mode==='vocal'){
     /* chacun regarde à son tour, comme pour la distribution : personne ne sait qui est amoureux */
-    await UI.info({kick:'Les amoureux',title:'Ouvrez tous les yeux',text:'Le téléphone passe de main en main. Chacun découvre en secret s’il est amoureux, puis le passe au suivant.',ok:'Commencer'});
     for(const q of alive()){await UI.handoff(q,'Les amoureux');
       if(q===a||q===b)await loveScreen(q===a?b:a,txt);else await noLoveScreen()}
     return}
@@ -425,10 +437,10 @@ async function decoy(p,second){const k=second?'trust':'susp';
   const r=await UI.choose({kick:`Nuit ${G.night} · ${p.name}`,title:second?'En qui as-tu le plus confiance ?':'Qui te paraît le plus suspect ?',text:'Ta réponse reste secrète jusqu’à la fin de la partie.',list:opts(alive().filter(q=>q!==p)),ok:'Valider'});G[k][r[0]]=(G[k][r[0]]||0)+1}
 
 const STEPS=[
- {id:'voleur',card:'voleur',n1:1,act:actVoleur,wake:'Le Voleur se réveille… Il peut échanger sa carte contre l’une des deux cartes du centre.',sleep:'Le Voleur se rendort.'},
+ {id:'voleur',card:'voleur',n1:1,pass:'V',act:actVoleur,wake:'Le Voleur se réveille… Il peut voler la carte d’un joueur, ou l’une des deux cartes du centre.',sleep:'Le Voleur se rendort.'},
  {id:'chien',card:'chien_loup',n1:1,act:actChien,wake:'Le Chien-Loup se réveille… Il doit choisir son camp : le village, ou la meute.',sleep:'Le Chien-Loup se rendort.'},
  {id:'cupidon',card:'cupidon',n1:1,act:actCupidon,wake:'Cupidon se réveille… Il décoche ses flèches et désigne deux amoureux.',sleep:'Cupidon se rendort.'},
- {id:'amoureux',n1:1,pass:'B',act:actAmoureux,wake:'Les amoureux se réveillent… Ils regardent le téléphone, et se découvrent.',sleep:'Les amoureux se rendorment.'},
+ {id:'amoureux',n1:1,pass:'B',act:actAmoureux,wk:'village_amour',sk:'village_dort',wake:'Le village se réveille… Chacun prend le téléphone à son tour, pour savoir si la flèche de Cupidon l’a touché.',sleep:'Le village se rendort… Fermez les yeux.'},
  {id:'enfant',card:'enfant',n1:1,act:actEnfant,wake:'L’Enfant sauvage se réveille… Il choisit son modèle.',sleep:'L’Enfant sauvage se rendort.'},
  {id:'soeurs',card:'soeurs',n1:1,act:x=>actFamille(x,'soeurs'),wake:'Les deux Sœurs se réveillent… et se reconnaissent.',sleep:'Les Sœurs se rendorment.'},
  {id:'freres',card:'freres',n1:1,act:x=>actFamille(x,'freres'),wake:'Les trois Frères se réveillent… et se reconnaissent.',sleep:'Les Frères se rendorment.'},
@@ -453,13 +465,15 @@ async function night(){
   if(cfg.night==='vocal'){
     await UI.announce(G.night===1?'La nuit tombe sur Thiercelieux… Les volets se ferment, les lanternes s’éteignent une à une. Le village s’endort. Fermez tous les yeux.':'La nuit retombe sur Thiercelieux… Le village s’endort. Fermez les yeux.',G.night===1?'night1':'nightN');
     for(const st of STEPS){if(st.tour||!present(st)||!applies(st))continue;
-      await UI.announce(st.wake,'wake_'+st.id);const hs=holdersFor(st);
+      await UI.announce(st.wake,st.wk||'wake_'+st.id);const hs=holdersFor(st);
       if(!hs.length)await UI.wait(4500+Math.random()*4000);else await st.act({mode:'vocal',hs});
       UI.dark('Repose le téléphone au centre et ferme les yeux.');await UI.wait(3000+Math.random()*12000);
-      await UI.announce(st.sleep,'sleep_'+st.id);await UI.wait(600)}
+      await UI.announce(st.sleep,st.sk||'sleep_'+st.id);await UI.wait(600);
+      if(st.id==='voleur')await villageCards(alive())}
   }else{
     await UI.announce('La nuit tombe sur Thiercelieux… Le téléphone passe de main en main : chacun agit en secret.','nightTour');
     const a=alive(),s=(G.night-1)%a.length,order=[...a.slice(s),...a.slice(0,s)];
+    if(STEPS.some(st=>st.pass==='V'&&present(st)&&applies(st))){await tourPass(order,'V');await villageCards(order)}
     await tourPass(order,'A');
     const v=Object.values(G.na.wv);if(v.length){const c={};v.forEach(t=>c[t]=(c[t]||0)+1);const m=Math.max(...Object.values(c));G.na.wolf=rnd(Object.keys(c).filter(k=>c[k]===m).map(Number));log(`La meute attaque ${P(G.na.wolf).name}.`)}
     if(STEPS.some(st=>st.pass==='B'&&present(st)&&applies(st)))await tourPass(order,'B');
@@ -605,7 +619,8 @@ let sq=Promise.resolve(),sqTok=0,curSrc=null;
 let lastSay=0,lastTap=0;addEventListener('pointerdown',()=>{lastTap=Date.now()},true);
 const enqueue=fn=>{const t=sqTok,p=sq.then(async()=>{if(t!==sqTok)return null;if(lastSay>lastTap&&Date.now()-lastSay<1500)await nap(650);if(t!==sqTok)return null;try{return await fn(t)}finally{lastSay=Date.now()}});sq=p.catch(()=>{});return p};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
-async function ttsRun(text,t){if(!('speechSynthesis' in window))return;for(const c of chunks(text)){if(t!==sqTok)return;await sayOne(c);if(t!==sqTok)return;await nap(/…$/.test(c)?700:/[:;]$/.test(c)?300:420)}}
+async function ttsRun(text,t){if(!('speechSynthesis' in window))return;const um=typeof UNM!=='undefined'&&UNM&&!UNM.paused;if(um)try{UNM.pause()}catch(e){}
+  try{for(const c of chunks(text)){if(t!==sqTok)return;await sayOne(c);if(t!==sqTok)return;await nap(/…$/.test(c)?700:/[:;]$/.test(c)?300:420)}}finally{if(um)try{UNM.play().catch(()=>{})}catch(e){}}}
 function speak(text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();return enqueue(async t=>{amb.duck(true);await ttsRun(text,t);amb.duck(false)})}
 /* voix IA : phrases enregistrées à l’avance (Piper, voix « tom » et « pierre »), jouées par Web Audio */
 const CLIPS=new Set(["ancien", "corbeau", "dawnTour", "dawnVocal", "death_bouc", "death_chagrin", "death_chasseur", "death_loupblanc", "death_loups", "death_rouille", "death_sorciere", "death_vote", "idiot", "juge", "maire", "night1", "nightN", "nightTour", "nobody", "none", "ours_non", "ours_oui", "role_ancien", "role_ange", "role_bouc", "role_chasseur", "role_chevalier", "role_chien_loup", "role_corbeau", "role_cupidon", "role_enfant", "role_flute", "role_freres", "role_gml", "role_idiot", "role_juge", "role_loup", "role_loup_blanc", "role_montreur", "role_petite_fille", "role_renard", "role_salvateur", "role_servante", "role_soeurs", "role_sorciere", "role_villageois", "role_voleur", "role_voyante", "sample", "servante", "sleep_amoureux", "sleep_charmes", "sleep_chien", "sleep_corbeau", "sleep_cupidon", "sleep_enfant", "sleep_flute", "sleep_freres", "sleep_gml", "sleep_loup_blanc", "sleep_loups", "sleep_renard", "sleep_salvateur", "sleep_soeurs", "sleep_sorciere", "sleep_voleur", "sleep_voyante", "temps", "tie_none", "wake_amoureux", "wake_charmes", "wake_chien", "wake_corbeau", "wake_cupidon", "wake_enfant", "wake_flute", "wake_freres", "wake_gml", "wake_loup_blanc", "wake_loups", "wake_renard", "wake_salvateur", "wake_soeurs", "wake_sorciere", "wake_voleur", "wake_voyante", "win_amoureux", "win_ange", "win_flute", "win_loup_blanc", "win_loups", "win_personne", "win_village"]);
@@ -628,8 +643,8 @@ document.addEventListener('touchend',()=>{if(AC&&(AC.state!=='running'||(UNM&&UN
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){try{UNM&&UNM.pause()}catch(e){}}});
 const useIA=()=>cfg.engine==='tom'||cfg.engine==='pierre'||cfg.engine==='paul';
 /* voix de Paul K (ElevenLabs) : phrases + prénoms ; un prénom absent est lu par la voix du téléphone */
-const PAUL=new Set(["ancien_pouvoirs", "aube_personne", "carte_ancien", "carte_ange", "carte_bouc", "carte_cachee", "carte_chasseur", "carte_chevalier", "carte_chien_loup_meute", "carte_chien_loup_village", "carte_corbeau", "carte_cupidon", "carte_enfant", "carte_enfant_loup", "carte_flute", "carte_freres", "carte_gml", "carte_idiot", "carte_juge", "carte_loup", "carte_loup_blanc", "carte_montreur", "carte_petite_fille", "carte_renard", "carte_salvateur", "carte_servante", "carte_soeurs", "carte_sorciere", "carte_villageois", "carte_voleur", "carte_voyante", "corbeau_a", "corbeau_b", "debat", "dodo_amoureux", "dodo_charmes", "dodo_chien_loup", "dodo_corbeau", "dodo_cupidon", "dodo_enfant", "dodo_flute", "dodo_freres", "dodo_gml", "dodo_loup_blanc", "dodo_loups", "dodo_renard", "dodo_salvateur", "dodo_soeurs", "dodo_sorciere", "dodo_voleur", "dodo_voyante", "egalite_personne", "fin_amoureux", "fin_ange", "fin_flute", "fin_loup_blanc", "fin_loups", "fin_personne", "fin_village", "idiot_a", "idiot_b", "jour_tour", "jour_vocal", "juge", "maire", "maire_successeur", "mort_bouc", "mort_chagrin_a", "mort_chagrin_b", "mort_chasseur", "mort_loup_blanc", "mort_loups", "mort_nuit", "mort_rouille", "mort_sorciere", "mort_vote", "nuit_premiere", "nuit_suivante", "nuit_tour", "ours_calme", "ours_grogne", "prenom_adrien", "prenom_agathe", "prenom_agnes", "prenom_alexandre", "prenom_alexis", "prenom_alice", "prenom_amin", "prenom_anne_laure", "prenom_antoine", "prenom_arthur", "prenom_baptiste", "prenom_camille", "prenom_carole", "prenom_cecile", "prenom_eleonore", "prenom_etienne", "prenom_eugenie", "prenom_francois", "prenom_garance", "prenom_gautier", "prenom_gregoire", "prenom_isabelle", "prenom_jean", "prenom_jean_pierre", "prenom_jules", "prenom_julie", "prenom_lenael", "prenom_leopaul", "prenom_louis", "prenom_lucas", "prenom_lucie", "prenom_mael", "prenom_manon", "prenom_marc", "prenom_marie", "prenom_marie_astrid", "prenom_mathilde", "prenom_milho", "prenom_nathan", "prenom_noa", "prenom_paul", "prenom_phoebe", "prenom_pierre", "prenom_raphael", "prenom_simon", "prenom_thomas", "prenom_tom", "prenom_tristan", "prenom_yann", "prenom_zoe", "reveil_amoureux", "reveil_charmes", "reveil_chien_loup", "reveil_corbeau", "reveil_cupidon", "reveil_enfant", "reveil_flute", "reveil_freres", "reveil_gml", "reveil_loup_blanc", "reveil_loups", "reveil_renard", "reveil_salvateur", "reveil_soeurs", "reveil_sorciere", "reveil_voleur", "reveil_voyante", "servante_a", "servante_b", "temps", "test", "vote_personne"]);
-const PAULK={night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour',dawnVocal:'jour_vocal',dawnTour:'jour_tour',nobody:'aube_personne',none:'vote_personne',tie_none:'egalite_personne',ancien:'ancien_pouvoirs',ours_oui:'ours_grogne',ours_non:'ours_calme',corbeau:'corbeau_a',idiot:'idiot_a',servante:'servante_a',juge:'juge',maire:'maire',temps:'temps',sample:'test',debat:'debat',death_loupblanc:'mort_loup_blanc',death_chagrin:'mort_chagrin_a'};
+const PAUL=new Set(["ancien_pouvoirs", "aube_personne", "carte_ancien", "carte_ange", "carte_bouc", "carte_cachee", "carte_chasseur", "carte_chevalier", "carte_chien_loup_meute", "carte_chien_loup_village", "carte_corbeau", "carte_cupidon", "carte_enfant", "carte_enfant_loup", "carte_flute", "carte_freres", "carte_gml", "carte_idiot", "carte_juge", "carte_loup", "carte_loup_blanc", "carte_montreur", "carte_petite_fille", "carte_renard", "carte_salvateur", "carte_servante", "carte_soeurs", "carte_sorciere", "carte_villageois", "carte_voleur", "carte_voyante", "corbeau_a", "corbeau_b", "debat", "dodo_amoureux", "dodo_charmes", "dodo_chien_loup", "dodo_corbeau", "dodo_cupidon", "dodo_enfant", "dodo_flute", "dodo_freres", "dodo_gml", "dodo_loup_blanc", "dodo_loups", "dodo_renard", "dodo_salvateur", "dodo_soeurs", "dodo_sorciere", "dodo_voleur", "dodo_voyante", "egalite_personne", "fin_amoureux", "fin_ange", "fin_flute", "fin_loup_blanc", "fin_loups", "fin_personne", "fin_village", "idiot_a", "idiot_b", "jour_tour", "jour_vocal", "juge", "maire", "maire_successeur", "mort_bouc", "mort_chagrin_a", "mort_chagrin_b", "mort_chasseur", "mort_loup_blanc", "mort_loups", "reveil_village_cartes", "reveil_village_amour", "dodo_village", "mort_nuit", "mort_rouille", "mort_sorciere", "mort_vote", "nuit_premiere", "nuit_suivante", "nuit_tour", "ours_calme", "ours_grogne", "prenom_adrien", "prenom_agathe", "prenom_agnes", "prenom_alexandre", "prenom_alexis", "prenom_alice", "prenom_amin", "prenom_anne_laure", "prenom_antoine", "prenom_arthur", "prenom_baptiste", "prenom_camille", "prenom_carole", "prenom_cecile", "prenom_eleonore", "prenom_etienne", "prenom_eugenie", "prenom_francois", "prenom_garance", "prenom_gautier", "prenom_gregoire", "prenom_isabelle", "prenom_jean", "prenom_jean_pierre", "prenom_jules", "prenom_julie", "prenom_lenael", "prenom_leopaul", "prenom_louis", "prenom_lucas", "prenom_lucie", "prenom_mael", "prenom_manon", "prenom_marc", "prenom_marie", "prenom_marie_astrid", "prenom_mathilde", "prenom_milho", "prenom_nathan", "prenom_noa", "prenom_paul", "prenom_phoebe", "prenom_pierre", "prenom_raphael", "prenom_simon", "prenom_thomas", "prenom_tom", "prenom_tristan", "prenom_yann", "prenom_zoe", "reveil_amoureux", "reveil_charmes", "reveil_chien_loup", "reveil_corbeau", "reveil_cupidon", "reveil_enfant", "reveil_flute", "reveil_freres", "reveil_gml", "reveil_loup_blanc", "reveil_loups", "reveil_renard", "reveil_salvateur", "reveil_soeurs", "reveil_sorciere", "reveil_voleur", "reveil_voyante", "servante_a", "servante_b", "temps", "test", "vote_personne"]);
+const PAULK={village_cartes:'reveil_village_cartes',village_amour:'reveil_village_amour',village_dort:'dodo_village',night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour',dawnVocal:'jour_vocal',dawnTour:'jour_tour',nobody:'aube_personne',none:'vote_personne',tie_none:'egalite_personne',ancien:'ancien_pouvoirs',ours_oui:'ours_grogne',ours_non:'ours_calme',corbeau:'corbeau_a',idiot:'idiot_a',servante:'servante_a',juge:'juge',maire:'maire',temps:'temps',sample:'test',debat:'debat',death_loupblanc:'mort_loup_blanc',death_chagrin:'mort_chagrin_a'};
 function paulFile(k){if(PAULK[k])return PAULK[k];let m;if((m=/^(wake|sleep)_(.+)$/.exec(k)))return (m[1]==='wake'?'reveil_':'dodo_')+(m[2]==='chien'?'chien_loup':m[2]);if((m=/^death_(.+)$/.exec(k)))return 'mort_'+m[1];if((m=/^role_(.+)$/.exec(k)))return 'carte_'+m[1];if((m=/^win_(.+)$/.exec(k)))return 'fin_'+m[1];return null}
 const nameSlug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_+|_+$/g,'');
 const paulName=n=>{const f='prenom_'+nameSlug(n);return PAUL.has(f)?f:null};
@@ -658,7 +673,9 @@ function chime(){try{const x=actx();if(!x)return;const t0=x.currentTime+.02;
   [[880,0],[1320,.18],[1760,.36]].forEach(([f,d])=>{const o=x.createOscillator(),g=x.createGain();o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35,t0+d+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d+1.1);o.connect(g);g.connect(x.destination);o.start(t0+d);o.stop(t0+d+1.2)})}catch(e){}}
 const unlockAudio=()=>{try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance('a');u.lang='fr-FR';u.volume=0;u.rate=2;
-  u.onstart=u.onend=()=>{ttsOk=true};ttsKeep.push(u);if(ttsKeep.length>20)ttsKeep.shift();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+  const um=typeof UNM!=='undefined'&&UNM&&!UNM.paused;if(um)try{UNM.pause()}catch(e){}
+  const back=()=>{if(um)try{UNM.play().catch(()=>{})}catch(e){}};u.onstart=()=>{ttsOk=true};u.onend=u.onerror=()=>{ttsOk=true;back()};setTimeout(back,1500);
+  ttsKeep.push(u);if(ttsKeep.length>20)ttsKeep.shift();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
 document.addEventListener('touchend',()=>{if(!ttsOk&&G)unlockAudio()},true);
 /* ---- ambiance : vent et grillons, générés dans le navigateur ---- */
 const amb={ctx:null,g:null,ck:null,night:true,ducked:false,
