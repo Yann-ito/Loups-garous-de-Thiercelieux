@@ -62,7 +62,10 @@ body.ingame .bar{padding-right:174px}
 
 /* pas de zoom au double-toucher quand on appuie vite plusieurs fois (iPhone) */
 html,body,button,input,select,label,a,summary{touch-action:manipulation}
-#tapv{position:fixed;z-index:40;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 32px));box-shadow:0 8px 24px #000a}
+
+/* fenêtres Règles / Historique : sous l'heure et au-dessus de la barre d'accueil de l'iPhone */
+dialog.sheet{top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);margin:auto}
+dialog.sheet .rh{z-index:2;-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 <style>
 /* VOICE   une veillée entre amis : jeu de société illustré, mystérieux mais lisible à la lueur d’un écran
@@ -350,12 +353,18 @@ async function actChien(x){const p=x.hs[0];const r=await UI.choose({kick:'Chien-
 async function actCupidon(x){const r=await UI.choose({kick:'Cupidon',title:'Désigne deux amoureux',text:'Tu peux te choisir toi-même.',list:opts(alive(),x.hs[0]),n:2,ok:'Unir ces deux joueurs'});
   r.forEach(id=>P(id).lover=true);G.lovers=r;log(`Cupidon unit ${P(r[0]).name} et ${P(r[1]).name}.`)}
 async function actAmoureux(x){const [a,b]=G.lovers.map(P),txt='Si l’un de vous meurt, l’autre meurt de chagrin. Si vous êtes de camps différents, vous gagnez ensemble en restant les deux derniers.';
-  if(x.mode==='vocal')return UI.info({kick:'Les amoureux',title:`${a.name} et ${b.name}`,text:'Vous êtes amoureux. '+txt,ok:'Terminé'});
+  if(x.mode==='vocal'){
+    /* chacun regarde à son tour, comme pour la distribution : personne ne sait qui est amoureux */
+    await UI.info({kick:'Les amoureux',title:'Ouvrez tous les yeux',text:'Le téléphone passe de main en main. Chacun découvre en secret s’il est amoureux, puis le passe au suivant.',ok:'Commencer'});
+    for(const q of alive()){await UI.handoff(q,'Les amoureux');
+      if(q===a||q===b){const o=q===a?b:a;await UI.info({kick:'Cupidon t’a touché',title:`Tu es amoureux de ${o.name}`,text:txt,ok:'Terminé'})}
+      else await UI.info({kick:'Les amoureux',title:'Tu n’es pas amoureux',text:'Cupidon ne t’a pas choisi. Passe le téléphone au suivant.',ok:'Terminé'})}
+    return}
   const o=x.p===a?b:a;return UI.info({kick:'Cupidon t’a touché',title:`Tu es amoureux de ${o.name}`,text:txt,ok:'Terminé'})}
 async function actEnfant(x){const p=x.hs[0];const r=await UI.choose({kick:'Enfant sauvage',title:'Choisis ton modèle',text:'S’il meurt, tu deviendras loup-garou.',list:opts(alive().filter(q=>q!==p)),ok:'Choisir'});G.enfantModel=r[0];log(`L’Enfant sauvage choisit ${P(r[0]).name} comme modèle.`)}
 async function actFamille(x,k){return UI.info({kick:R[k].n,title:names(holders(k)),text:k==='soeurs'?'Vous êtes sœurs : vous pouvez vous faire confiance.':'Vous êtes frères : vous pouvez vous faire confiance.',ok:'Terminé'})}
 async function actVoyante(x){const p=x.hs[0];if(!powerOk(p))return lost('voyante');
-  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),ok:'Sonder'});const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
+  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),skip:'Ne rien faire',ok:'Sonder'});if(!r.length){log('La Voyante ne sonde personne.');return}const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
   return UI.info({kick:'Voyante',title:`${t.name} est…`,html:UI.card(t.role),ok:'Terminé'})}
 async function actRenard(x){const p=x.hs[0];if(!powerOk(p))return lost('renard');
   if(!G.renardOk)return UI.info({kick:'Renard',title:'Tu as perdu ton flair',text:'Tu ne peux plus rien flairer.',ok:'Terminé'});
@@ -574,7 +583,7 @@ function frVoice(){const f=frVoices();if(cfg.voiceURI){const v=f.find(v=>v.voice
 const chunks=t=>String(t).replace(/\s+/g,' ').split(/(?<=[.!?…:;])\s+/).filter(Boolean);
 function sayOne(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text),v=frVoice();u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=+cfg.rate||1;u.pitch=+cfg.pitch||1;u.volume=1;
   let d=0;const f=()=>{if(!d){d=1;clearTimeout(to);res()}};u.onend=f;u.onerror=f;const to=setTimeout(f,2500+text.length*95/(+cfg.rate||1));speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){res()}})}
-let sq=Promise.resolve(),sqTok=0,curSrc=null;
+let sq=Promise.resolve(),sqTok=0;
 const enqueue=fn=>{const t=sqTok,p=sq.then(()=>t===sqTok?fn(t):null);sq=p.catch(()=>{});return p};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function ttsRun(text,t){if(!('speechSynthesis' in window))return;for(const c of chunks(text)){if(t!==sqTok)return;await sayOne(c);if(t!==sqTok)return;await nap(/…$/.test(c)?700:/[:;]$/.test(c)?300:420)}}
@@ -584,21 +593,24 @@ const CLIPS=new Set(["ancien", "corbeau", "dawnTour", "dawnVocal", "death_bouc",
 const bufs={};
 /* Les phrases enregistrées passent par un seul lecteur <audio> débloqué au premier toucher :
    sur iPhone, Web Audio se tait avec le bouton silencieux et après une mise en veille, pas le lecteur audio. */
-/* l'iPhone peut refuser de lancer le son sans toucher : un bandeau demande alors un toucher, qui lance la phrase */
-let tapCb=null;
-function tapAsk(on,cb){let b=document.getElementById('tapv');
-  if(!on){tapCb=null;if(b)b.remove();return}
-  tapCb=cb;if(!b){b=document.createElement('button');b.id='tapv';b.className='btn';b.textContent='Touchez pour entendre le conteur';document.body.appendChild(b)}}
-const tapRun=e=>{if(!tapCb)return;const f=tapCb;tapCb=null;const b=document.getElementById('tapv');if(b)b.remove();f()};
-document.addEventListener('touchend',tapRun,true);document.addEventListener('click',tapRun,true);
-/* garde le lecteur débloqué : chaque toucher pendant qu'il est au repos le réveille */
-document.addEventListener('touchend',()=>{if(AEL&&!aelOk&&!curSrc&&!tapCb)actx()},true);
 const SILENT='data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-let AEL=null,aelOk=false;
+let AEL=null,aelOk=false,AC=null,curStop=null;
+/* Les phrases de Paul passent par Web Audio. Un son inaudible tourne en continu pendant toute la partie :
+   l'iPhone garde ainsi la sortie audio active, même après de longues pauses sans toucher l'écran.
+   Le lecteur <audio> ne sert que de secours si Web Audio est indisponible. */
 function actx(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)try{AC=new C();
+    const o=AC.createOscillator(),g=AC.createGain();g.gain.value=0.00001;o.frequency.value=40;o.connect(g);g.connect(AC.destination);o.start();
+    const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){AC=null}}
+  if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}
   if(!AEL){AEL=new Audio();AEL.setAttribute('playsinline','');AEL.preload='auto'}
-  if(!aelOk&&AEL.paused){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
+  if(!aelOk&&AEL.paused&&!curStop){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
   return AEL}
+/* chaque toucher relance la sortie audio si l'iPhone l'a mise en pause */
+const wakeAudio=()=>{if(AC&&AC.state!=='running'&&!curStop)actx()};
+document.addEventListener('touchend',wakeAudio,true);document.addEventListener('click',wakeAudio,true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}});
+async function acReady(){if(!AC)return false;if(AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}for(let i=0;i<10&&AC.state!=='running';i++)await nap(50)}return AC.state==='running'}
 const useIA=()=>cfg.engine==='tom'||cfg.engine==='pierre'||cfg.engine==='paul';
 /* voix de Paul K (ElevenLabs) : phrases + prénoms ; un prénom absent est lu par la voix du téléphone */
 const PAUL=new Set(["ancien_pouvoirs", "aube_personne", "carte_ancien", "carte_ange", "carte_bouc", "carte_cachee", "carte_chasseur", "carte_chevalier", "carte_chien_loup_meute", "carte_chien_loup_village", "carte_corbeau", "carte_cupidon", "carte_enfant", "carte_enfant_loup", "carte_flute", "carte_freres", "carte_gml", "carte_idiot", "carte_juge", "carte_loup", "carte_loup_blanc", "carte_montreur", "carte_petite_fille", "carte_renard", "carte_salvateur", "carte_servante", "carte_soeurs", "carte_sorciere", "carte_villageois", "carte_voleur", "carte_voyante", "corbeau_a", "corbeau_b", "debat", "dodo_amoureux", "dodo_charmes", "dodo_chien_loup", "dodo_corbeau", "dodo_cupidon", "dodo_enfant", "dodo_flute", "dodo_freres", "dodo_gml", "dodo_loup_blanc", "dodo_loups", "dodo_renard", "dodo_salvateur", "dodo_soeurs", "dodo_sorciere", "dodo_voleur", "dodo_voyante", "egalite_personne", "fin_amoureux", "fin_ange", "fin_flute", "fin_loup_blanc", "fin_loups", "fin_personne", "fin_village", "idiot_a", "idiot_b", "jour_tour", "jour_vocal", "juge", "maire", "maire_successeur", "mort_bouc", "mort_chagrin_a", "mort_chagrin_b", "mort_chasseur", "mort_loup_blanc", "mort_loups", "mort_rouille", "mort_sorciere", "mort_vote", "nuit_premiere", "nuit_suivante", "nuit_tour", "ours_calme", "ours_grogne", "prenom_adrien", "prenom_agathe", "prenom_agnes", "prenom_alexandre", "prenom_alexis", "prenom_alice", "prenom_amin", "prenom_anne_laure", "prenom_antoine", "prenom_arthur", "prenom_baptiste", "prenom_camille", "prenom_carole", "prenom_cecile", "prenom_eleonore", "prenom_etienne", "prenom_eugenie", "prenom_francois", "prenom_garance", "prenom_gautier", "prenom_gregoire", "prenom_isabelle", "prenom_jean", "prenom_jean_pierre", "prenom_jules", "prenom_julie", "prenom_lenael", "prenom_leopaul", "prenom_louis", "prenom_lucas", "prenom_lucie", "prenom_mael", "prenom_manon", "prenom_marc", "prenom_marie", "prenom_marie_astrid", "prenom_mathilde", "prenom_milho", "prenom_nathan", "prenom_noa", "prenom_paul", "prenom_phoebe", "prenom_pierre", "prenom_raphael", "prenom_simon", "prenom_thomas", "prenom_tom", "prenom_tristan", "prenom_yann", "prenom_zoe", "reveil_amoureux", "reveil_charmes", "reveil_chien_loup", "reveil_corbeau", "reveil_cupidon", "reveil_enfant", "reveil_flute", "reveil_freres", "reveil_gml", "reveil_loup_blanc", "reveil_loups", "reveil_renard", "reveil_salvateur", "reveil_soeurs", "reveil_sorciere", "reveil_voleur", "reveil_voyante", "servante_a", "servante_b", "temps", "test", "vote_personne"]);
@@ -606,14 +618,16 @@ const PAULK={night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour'
 function paulFile(k){if(PAULK[k])return PAULK[k];let m;if((m=/^(wake|sleep)_(.+)$/.exec(k)))return (m[1]==='wake'?'reveil_':'dodo_')+(m[2]==='chien'?'chien_loup':m[2]);if((m=/^death_(.+)$/.exec(k)))return 'mort_'+m[1];if((m=/^role_(.+)$/.exec(k)))return 'carte_'+m[1];if((m=/^win_(.+)$/.exec(k)))return 'fin_'+m[1];return null}
 const nameSlug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_+|_+$/g,'');
 const paulName=n=>{const f='prenom_'+nameSlug(n);return PAUL.has(f)?f:null};
-function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'})));bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
-async function playClip(k,t){const url=await loadClip(k);if(t!==sqTok)return;const a=actx();curSrc=a;
-  await new Promise((res,rej)=>{let done=0,to=0;const end=e=>{if(done)return;done=1;clearTimeout(to);if(tapCb)tapAsk(false);a.onended=a.onerror=a.onloadedmetadata=null;e?rej(e):res()};
-    a.onended=()=>end();a.onerror=()=>end(new Error('audio'));
-    a.onloadedmetadata=()=>{if(isFinite(a.duration)&&!tapCb){clearTimeout(to);to=setTimeout(()=>end(),a.duration*1000+1500)}};
-    to=setTimeout(()=>end(),20000);a.src=url;a.currentTime=0;
-    const go=()=>{const p=a.play();if(p)p.then(()=>{aelOk=true;a._retry=0;tapAsk(false)}).catch(e=>{if(e&&e.name==='NotAllowedError'&&!a._retry){a._retry=1;aelOk=false;clearTimeout(to);to=setTimeout(()=>end(),90000);tapAsk(true,()=>{a._retry=0;to=setTimeout(()=>end(),30000);go()})}else end(e)})};go()});
-  if(curSrc===a)curSrc=null}
+function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>({ab,url:URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}))}));bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
+const decode=ab=>new Promise((res,rej)=>{try{const p=AC.decodeAudioData(ab.slice(0),res,rej);if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}});
+function playUntil(start,stop,ms){return new Promise(res=>{let d=0;const f=()=>{if(d)return;d=1;clearTimeout(to);if(curStop===halt)curStop=null;res()};
+  const halt=()=>{try{stop()}catch(e){}f()};curStop=halt;const to=setTimeout(f,ms);start(f)})}
+async function playClip(k,t){const c=await loadClip(k);if(t!==sqTok)return;
+  if(await acReady()){const buf=await decode(c.ab);if(t!==sqTok)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.15;s.buffer=buf;s.connect(g);g.connect(AC.destination);
+    return playUntil(f=>{s.onended=f;s.start()},()=>s.stop(),buf.duration*1000+1200)}
+  /* secours : lecteur audio */
+  const a=actx();a.src=c.url;a.currentTime=0;await a.play();if(t!==sqTok){a.pause();return}
+  return playUntil(f=>{a.onended=f;a.onerror=f;a.onloadedmetadata=()=>{}},()=>a.pause(),isFinite(a.duration)?a.duration*1000+1500:20000)}
 function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();keys=keys?[].concat(keys):[];
   if(cfg.engine==='paul'){const parts=[];
     for(const it of keys){let f=null;
@@ -627,7 +641,7 @@ function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.re
   if(!useIA()||!keys.length||!keys.every(k=>CLIPS.has(k)))return speak(text,force);
   return enqueue(async t=>{amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t);await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
 function preload(){if(!useIA())return;let i=0;const ks=cfg.engine==='paul'?[...PAUL].filter(f=>!f.startsWith('prenom_')).concat(G?G.players.map(p=>paulName(p.name)).filter(Boolean):[]):[...CLIPS];const next=()=>{if(i<ks.length&&G)loadClip(ks[i++]).catch(()=>{}).finally(next)};next();next()}
-function hush(){sqTok++;tapAsk(false);sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{if(curSrc){curSrc.pause();curSrc.dispatchEvent(new Event('ended'))}}catch(e){}curSrc=null;amb.duck(false)}
+function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{curStop&&curStop()}catch(e){}curStop=null;amb.duck(false)}
 const unlockAudio=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
 /* ---- ambiance : vent et grillons, générés dans le navigateur ---- */
 const amb={ctx:null,g:null,ck:null,night:true,ducked:false,
