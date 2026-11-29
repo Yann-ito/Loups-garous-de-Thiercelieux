@@ -598,7 +598,7 @@ function vLabel(v){const raw=v.name+' '+v.voiceURI;
   return reg?`${n} (${reg.replace('québécoise','Québec').replace('belge','Belgique').replace('suisse','Suisse')})`:n}
 function frVoice(){const f=frVoices();if(cfg.voiceURI){const v=f.find(v=>v.voiceURI===cfg.voiceURI);if(v)return v}return [...f].sort((a,b)=>vScore(b)-vScore(a))[0]||null}
 const chunks=t=>String(t).replace(/\s+/g,' ').split(/(?<=[.!?…:;])\s+/).filter(Boolean);
-function sayOne(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text),v=frVoice();u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=+cfg.rate||1;u.pitch=+cfg.pitch||1;u.volume=1;
+function sayOne(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text),v=frVoice();ttsKeep.push(u);if(ttsKeep.length>20)ttsKeep.shift();u.onstart=()=>{ttsOk=true};u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=+cfg.rate||1;u.pitch=+cfg.pitch||1;u.volume=1;
   let d=0;const f=()=>{if(!d){d=1;clearTimeout(to);res()}};u.onend=f;u.onerror=f;const to=setTimeout(f,2500+text.length*95/(+cfg.rate||1));speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){res()}})}
 let sq=Promise.resolve(),sqTok=0,curSrc=null;
 /* deux phrases du conteur à la suite, sans toucher entre les deux : petit temps pour que ce soit naturel */
@@ -650,7 +650,16 @@ function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.re
   return enqueue(async t=>{amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t);await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
 function preload(){if(!useIA())return;let i=0;const ks=cfg.engine==='paul'?[...PAUL].filter(f=>!f.startsWith('prenom_')).concat(G?G.players.map(p=>paulName(p.name)).filter(Boolean):[]):[...CLIPS];const next=()=>{if(i<ks.length&&G)loadClip(ks[i++]).catch(()=>{}).finally(next)};next();next()}
 function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;amb.duck(false)}
-const unlockAudio=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+/* voix de l'iPhone (prénoms hors liste) : l'iPhone ne l'autorise qu'après une première phrase lancée pendant un toucher.
+   Une phrase vide ne suffit pas : on dit un vrai caractère, à volume nul, et on réessaie à chaque toucher tant qu'elle n'a pas démarré. */
+let ttsOk=false;const ttsKeep=[];
+/* petite cloche : fin du temps de débat */
+function chime(){try{const x=actx();if(!x)return;const t0=x.currentTime+.02;
+  [[880,0],[1320,.18],[1760,.36]].forEach(([f,d])=>{const o=x.createOscillator(),g=x.createGain();o.type='sine';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.35,t0+d+.01);g.gain.exponentialRampToValueAtTime(.001,t0+d+1.1);o.connect(g);g.connect(x.destination);o.start(t0+d);o.stop(t0+d+1.2)})}catch(e){}}
+const unlockAudio=()=>{try{if(!('speechSynthesis' in window))return;const u=new SpeechSynthesisUtterance('a');u.lang='fr-FR';u.volume=0;u.rate=2;
+  u.onstart=u.onend=()=>{ttsOk=true};ttsKeep.push(u);if(ttsKeep.length>20)ttsKeep.shift();speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+document.addEventListener('touchend',()=>{if(!ttsOk&&G)unlockAudio()},true);
 /* ---- ambiance : vent et grillons, générés dans le navigateur ---- */
 const amb={ctx:null,g:null,ck:null,night:true,ducked:false,
   start(){if(!cfg.amb||this.ctx)return;try{const x=this.ctx=actx();if(!x)return;
@@ -753,7 +762,7 @@ const UI={
         <div class="panel" style="margin-top:16px"><b>${al.length} en vie</b><div class="who-list">${al.map(p=>`<span class="chip">${esc(p.name)}${p.maire?' · Maire':''}${p.idiot?' · ne vote plus':''}${p.id===G.corbeau?' · +2 Corbeau':''}</span>`).join('')}${dead.map(p=>`<span class="chip dead">${esc(p.name)}${cfg.reveal&&!p.hidden?' · '+esc(R[p.role].n):''}</span>`).join('')}</div>${m?`<p class="hint">${esc(m.name)} est Maire : sa voix compte double.</p>`:''}</div>
         <div class="acts"><button class="btn red" id="vo">Passer au vote</button><button class="btn sec" id="cd">Revoir sa carte</button></div>`);
         const upd=()=>{if(T.run)T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));const tt=$('#tt');if(!tt)return;tt.textContent=fmt(T.left);$('#fg').style.strokeDashoffset=C*(1-T.left/Math.max(1,cfg.debate));$('#rg').className='ring'+(T.left===0?' over':T.left<=15?' warn':'');$('#st').textContent=T.run?'Pause':T.left===0?'Temps écoulé':T.left<cfg.debate?'Reprendre':'Lancer le débat';$('#st').disabled=T.left===0;
-          if(T.run&&T.left===0){T.run=false;clearInterval(T.iv);try{navigator.vibrate?.([200,100,200])}catch(e){}voice('temps','Le temps est écoulé.');upd()}};
+          if(T.run&&T.left===0){T.run=false;clearInterval(T.iv);try{navigator.vibrate?.([200,100,200])}catch(e){}chime();setTimeout(()=>voice('temps','Le temps est écoulé.'),900);upd()}};
         $('#st').onclick=()=>{if(T.run){T.run=false;clearInterval(T.iv)}else{T.run=true;T.end=Date.now()+T.left*1000;T.iv=setInterval(upd,250)}upd()};
         $('#rz').onclick=()=>{T.run=false;clearInterval(T.iv);T.left=cfg.debate;upd()};
         $('#vo').onclick=()=>res('vote');$('#cd').onclick=()=>res('card');upd()});
