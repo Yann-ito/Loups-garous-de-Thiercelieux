@@ -234,9 +234,9 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <li>Après chaque choix, le conteur attend entre 0 et 10 secondes, au hasard, avant de dire « … se rendort » : le temps de reposer le téléphone, sans que la voix trahisse qui a joué.</li>
 <li>Si les cartes des morts sont révélées, un rôle mort n’est plus appelé. Sinon, il est quand même appelé, pour que personne ne devine qui est encore en jeu.</li></ul>
 <h3>La nuit, en tour de table</h3>
-<p>Personne ne ferme les yeux. Le téléphone fait le tour de la table et chacun agit en secret.</p>
-<ol><li>Chaque fois que quelqu’un a voté, on attend <b>20 secondes</b>, pour réfléchir ou se mettre d’accord.</li>
-<li>Puis tout le monde se fait passer le téléphone et le garde <b>quelques secondes</b>, pour que les joueurs concernés puissent inscrire leurs votes.</li>
+<p>Personne ne ferme les yeux. Le téléphone fait le tour de la table en permanence, et chacun agit en secret quand il l’a en main.</p>
+<ol><li>Chacun garde le téléphone <b>quelques secondes</b>, puis le passe à son voisin.</li>
+<li>Les joueurs qui ont un rôle à jouer cette nuit-là font leur choix pendant ce temps.</li>
 <li>Ceux qui n’ont rien à faire répondent quand même à une question, comme « Qui te paraît le plus suspect ? ». Comme tout le monde garde le téléphone le même temps, personne ne peut deviner qui a un rôle.</li></ol>
 <p class="note">Ne regardez jamais l’écran de votre voisin, et rendez le téléphone sur l’écran « Passe le téléphone à… ».</p>
 <h3>Le jour</h3>
@@ -593,24 +593,19 @@ const CLIPS=new Set(["ancien", "corbeau", "dawnTour", "dawnVocal", "death_bouc",
 const bufs={};
 /* Les phrases enregistrées passent par un seul lecteur <audio> débloqué au premier toucher :
    sur iPhone, Web Audio se tait avec le bouton silencieux et après une mise en veille, pas le lecteur audio. */
-const SILENT='data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-let AEL=null,aelOk=false,AC=null,curStop=null;
-/* Les phrases de Paul passent par Web Audio. Un son inaudible tourne en continu pendant toute la partie :
-   l'iPhone garde ainsi la sortie audio active, même après de longues pauses sans toucher l'écran.
-   Le lecteur <audio> ne sert que de secours si Web Audio est indisponible. */
+let AEL=null,aelOk=false,curStop=null,firstClip=null;
+/* Paul passe par un seul lecteur <audio>, débloqué par un toucher : aucun son de fond, aucune voix du téléphone
+   pendant la partie, pour que rien ne vienne couper Paul. */
 function actx(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)try{AC=new C();
-    const o=AC.createOscillator(),g=AC.createGain();g.gain.value=0.00001;o.frequency.value=40;o.connect(g);g.connect(AC.destination);o.start();
-    const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(e){AC=null}}
-  if(AC&&AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}}
   if(!AEL){AEL=new Audio();AEL.setAttribute('playsinline','');AEL.preload='auto'}
-  if(!aelOk&&AEL.paused&&!curStop){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
+  /* déblocage pendant un toucher : on lance le lecteur en muet puis on l'arrête aussitôt */
+  if(!curStop&&AEL.paused&&firstClip){try{AEL.muted=true;AEL.src=firstClip;const p=AEL.play();
+    if(p)p.then(()=>{aelOk=true;if(!curStop){AEL.pause();AEL.muted=false}}).catch(()=>{AEL.muted=false})}catch(e){AEL.muted=false}}
   return AEL}
-/* chaque toucher relance la sortie audio si l'iPhone l'a mise en pause */
-const wakeAudio=()=>{if(AC&&AC.state!=='running'&&!curStop)actx()};
-document.addEventListener('touchend',wakeAudio,true);document.addEventListener('click',wakeAudio,true);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&AC&&AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}});
-async function acReady(){if(!AC)return false;if(AC.state!=='running'){try{AC.resume().catch(()=>{})}catch(e){}for(let i=0;i<10&&AC.state!=='running';i++)await nap(50)}return AC.state==='running'}
+/* une phrase prête dès l'ouverture, pour débloquer le lecteur au premier toucher */
+setTimeout(()=>{if(cfg.engine==='paul')loadClip('test').catch(()=>{})},0);
+/* chaque toucher entretient le déblocage */
+document.addEventListener('touchend',()=>{if(cfg.engine==='paul')actx()},true);
 const useIA=()=>cfg.engine==='tom'||cfg.engine==='pierre'||cfg.engine==='paul';
 /* voix de Paul K (ElevenLabs) : phrases + prénoms ; un prénom absent est lu par la voix du téléphone */
 const PAUL=new Set(["ancien_pouvoirs", "aube_personne", "carte_ancien", "carte_ange", "carte_bouc", "carte_cachee", "carte_chasseur", "carte_chevalier", "carte_chien_loup_meute", "carte_chien_loup_village", "carte_corbeau", "carte_cupidon", "carte_enfant", "carte_enfant_loup", "carte_flute", "carte_freres", "carte_gml", "carte_idiot", "carte_juge", "carte_loup", "carte_loup_blanc", "carte_montreur", "carte_petite_fille", "carte_renard", "carte_salvateur", "carte_servante", "carte_soeurs", "carte_sorciere", "carte_villageois", "carte_voleur", "carte_voyante", "corbeau_a", "corbeau_b", "debat", "dodo_amoureux", "dodo_charmes", "dodo_chien_loup", "dodo_corbeau", "dodo_cupidon", "dodo_enfant", "dodo_flute", "dodo_freres", "dodo_gml", "dodo_loup_blanc", "dodo_loups", "dodo_renard", "dodo_salvateur", "dodo_soeurs", "dodo_sorciere", "dodo_voleur", "dodo_voyante", "egalite_personne", "fin_amoureux", "fin_ange", "fin_flute", "fin_loup_blanc", "fin_loups", "fin_personne", "fin_village", "idiot_a", "idiot_b", "jour_tour", "jour_vocal", "juge", "maire", "maire_successeur", "mort_bouc", "mort_chagrin_a", "mort_chagrin_b", "mort_chasseur", "mort_loup_blanc", "mort_loups", "mort_rouille", "mort_sorciere", "mort_vote", "nuit_premiere", "nuit_suivante", "nuit_tour", "ours_calme", "ours_grogne", "prenom_adrien", "prenom_agathe", "prenom_agnes", "prenom_alexandre", "prenom_alexis", "prenom_alice", "prenom_amin", "prenom_anne_laure", "prenom_antoine", "prenom_arthur", "prenom_baptiste", "prenom_camille", "prenom_carole", "prenom_cecile", "prenom_eleonore", "prenom_etienne", "prenom_eugenie", "prenom_francois", "prenom_garance", "prenom_gautier", "prenom_gregoire", "prenom_isabelle", "prenom_jean", "prenom_jean_pierre", "prenom_jules", "prenom_julie", "prenom_lenael", "prenom_leopaul", "prenom_louis", "prenom_lucas", "prenom_lucie", "prenom_mael", "prenom_manon", "prenom_marc", "prenom_marie", "prenom_marie_astrid", "prenom_mathilde", "prenom_milho", "prenom_nathan", "prenom_noa", "prenom_paul", "prenom_phoebe", "prenom_pierre", "prenom_raphael", "prenom_simon", "prenom_thomas", "prenom_tom", "prenom_tristan", "prenom_yann", "prenom_zoe", "reveil_amoureux", "reveil_charmes", "reveil_chien_loup", "reveil_corbeau", "reveil_cupidon", "reveil_enfant", "reveil_flute", "reveil_freres", "reveil_gml", "reveil_loup_blanc", "reveil_loups", "reveil_renard", "reveil_salvateur", "reveil_soeurs", "reveil_sorciere", "reveil_voleur", "reveil_voyante", "servante_a", "servante_b", "temps", "test", "vote_personne"]);
@@ -618,25 +613,23 @@ const PAULK={night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour'
 function paulFile(k){if(PAULK[k])return PAULK[k];let m;if((m=/^(wake|sleep)_(.+)$/.exec(k)))return (m[1]==='wake'?'reveil_':'dodo_')+(m[2]==='chien'?'chien_loup':m[2]);if((m=/^death_(.+)$/.exec(k)))return 'mort_'+m[1];if((m=/^role_(.+)$/.exec(k)))return 'carte_'+m[1];if((m=/^win_(.+)$/.exec(k)))return 'fin_'+m[1];return null}
 const nameSlug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_+|_+$/g,'');
 const paulName=n=>{const f='prenom_'+nameSlug(n);return PAUL.has(f)?f:null};
-function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>({ab,url:URL.createObjectURL(new Blob([ab],{type:'audio/mpeg'}))}));bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
-const decode=ab=>new Promise((res,rej)=>{try{const p=AC.decodeAudioData(ab.slice(0),res,rej);if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}});
+function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>{const u=URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'}));if(!firstClip)firstClip=u;return u});bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
 function playUntil(start,stop,ms){return new Promise(res=>{let d=0;const f=()=>{if(d)return;d=1;clearTimeout(to);if(curStop===halt)curStop=null;res()};
   const halt=()=>{try{stop()}catch(e){}f()};curStop=halt;const to=setTimeout(f,ms);start(f)})}
-async function playClip(k,t){const c=await loadClip(k);if(t!==sqTok)return;
-  if(await acReady()){const buf=await decode(c.ab);if(t!==sqTok)return;const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=1.15;s.buffer=buf;s.connect(g);g.connect(AC.destination);
-    return playUntil(f=>{s.onended=f;s.start()},()=>s.stop(),buf.duration*1000+1200)}
-  /* secours : lecteur audio */
-  const a=actx();a.src=c.url;a.currentTime=0;await a.play();if(t!==sqTok){a.pause();return}
-  return playUntil(f=>{a.onended=f;a.onerror=f;a.onloadedmetadata=()=>{}},()=>a.pause(),isFinite(a.duration)?a.duration*1000+1500:20000)}
+async function playClip(k,t){const url=await loadClip(k);if(t!==sqTok)return;const a=actx();
+  /* on réessaie plutôt que de basculer sur la voix du téléphone */
+  let ok=false;for(let i=0;i<4&&!ok;i++){if(t!==sqTok)return;try{a.muted=false;a.loop=false;a.src=url;a.currentTime=0;await a.play();ok=true}catch(e){await nap(350)}}
+  if(!ok)return;aelOk=true;if(t!==sqTok){a.pause();return}
+  return playUntil(f=>{a.onended=f;a.onerror=f},()=>a.pause(),isFinite(a.duration)&&a.duration>0?a.duration*1000+1500:30000)}
 function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();keys=keys?[].concat(keys):[];
   if(cfg.engine==='paul'){const parts=[];
     for(const it of keys){let f=null;
       if(typeof it==='string')f=paulFile(it);
-      else if(it.n!=null){f=paulName(it.n);if(!f){parts.push({t:it.n});continue}}
+      else if(it.n!=null){f=paulName(it.n);if(!f)continue}
       else f=it.p||(it.k&&paulFile(it.k));
       if(!f||!PAUL.has(f))return speak(text,force);parts.push({f})}
     if(!parts.length)return speak(text,force);
-    return enqueue(async t=>{amb.duck(true);try{for(const x of parts){if(t!==sqTok)break;if(x.f)await playClip(x.f,t);else await ttsRun(x.t,t);await nap(140)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
+    return enqueue(async t=>{amb.duck(true);try{for(const x of parts){if(t!==sqTok)break;await playClip(x.f,t);await nap(140)}}catch(e){}amb.duck(false)})}
   keys=keys.map(it=>typeof it==='string'?it:it.k).filter(Boolean);
   if(!useIA()||!keys.length||!keys.every(k=>CLIPS.has(k)))return speak(text,force);
   return enqueue(async t=>{amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t);await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
@@ -782,7 +775,7 @@ function startGame(){
   const dup=nm.find((x,i)=>nm.findIndex(y=>y.toLowerCase()===x.toLowerCase())!==i);
   if(err||dup){const e=$('#err');if(e)e.textContent=err||`Deux joueurs s’appellent « ${dup} ».`;return}
   tok++;G=deal();G.token=tok;document.body.classList.add('ingame');$('#quit').hidden=false;$('#vx').hidden=false;voiceBtn();
-  actx();if(cfg.engine!=='paul'||!aelOk)unlockAudio();amb.start();keepAwake();preload();
+  if(cfg.engine==='paul'){loadClip(paulFile('night1')).then(()=>{}).catch(()=>{});actx()}else{actx();unlockAudio();amb.start()}keepAwake();preload();
   runGame().catch(e=>{console.error(e);screen(`${head({title:'Oups, la partie a planté',text:String(e&&e.message||e)})}<div class="acts"><button class="btn" id="bk">Retour aux réglages</button></div>`);$('#bk').onclick=quit});
 }
 function quit(){tok++;G=null;hush();amb.stop();try{wakeLock?.release()}catch(e){}setup()}
