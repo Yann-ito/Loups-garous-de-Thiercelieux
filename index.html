@@ -255,8 +255,8 @@ const rnd=a=>a[Math.random()*a.length|0];
 const CAMP={village:{n:'Village',cls:'vil'},loups:{n:'Loups-Garous',cls:'lg'},solo:{n:'Solitaire',cls:'solo'}};
 const R={
  villageois:{n:'Simple Villageois',c:'village',set:'base',w:1,d:'Aucun pouvoir. Ta parole et ton vote sont tes seules armes.'},
- loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,min:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
- voyante:{n:'Voyante',c:'village',set:'base',w:7,min:1,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
+ loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
+ voyante:{n:'Voyante',c:'village',set:'base',w:7,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
  sorciere:{n:'Sorcière',c:'village',set:'base',w:4,d:'Une potion de vie pour sauver la victime des loups, une potion de mort pour éliminer un joueur. Chacune ne sert qu’une fois.'},
  chasseur:{n:'Chasseur',c:'village',set:'base',w:3,d:'Quand tu meurs, tu emportes aussitôt un joueur de ton choix.'},
  cupidon:{n:'Cupidon',c:'village',set:'base',w:-2,d:'La première nuit, tu unis deux amoureux. Si l’un meurt, l’autre meurt de chagrin.'},
@@ -306,8 +306,6 @@ function validComp(n,c){
   if(n<NMIN||n>NMAX)return `Il faut entre ${NMIN} et ${NMAX} joueurs.`;
   const tot=cardsFor(n,c);let s=0;for(const k in c)s+=c[k];
   if(s!==tot)return 'Le nombre de cartes ne correspond pas au nombre de joueurs.';
-  if(!c.voyante)return 'La Voyante est indispensable.';
-  if(wolfCards(c)<1)return 'Il faut au moins un loup-garou.';
   if(wolfCards(c)*2>=n)return 'Il y a trop de loups : ils doivent être moins nombreux que les autres joueurs.';
   return '';
 }
@@ -794,9 +792,9 @@ function setCount(k,d){const c={...cfg.counts},st=R[k].g||1,v=(c[k]||0)+d*st;
   const vil=cardsFor(cfg.n,c)-o;if(vil<0)return;c.villageois=vil;cfg.counts=c;save();renderComp()}
 function renderComp(){const c=cfg.counts,n=cfg.n,s=score(c),b=balance(s),pos=50+Math.max(-20,Math.min(20,s))*2.5,w=wolfCards(c);
   const ids=Object.keys(R).filter(k=>cfg.mode==='special'||R[k].set==='base');
-  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls,ess=k==='voyante'||k==='loup';
+  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls;
     const ctl=k==='villageois'?`<div class="stp"><output aria-label="Villageois, calculé automatiquement">${v}</output></div>`:`<div class="stp"><button data-k="${k}" data-d="-1" ${v-st<(R[k].min||0)?'disabled':''} aria-label="Retirer ${esc(R[k].n)}">−</button><output>${v}</output><button data-k="${k}" data-d="1" ${v+st>maxOf(k,n)||!free?'disabled':''} aria-label="Ajouter ${esc(R[k].n)}">+</button></div>`;
-    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${ess?'<span class="tag">indispensable</span>':''}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
+    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
   $('#comp').innerHTML=`<div class="row"><h3>Composition</h3><button class="lnk" id="rs">Composition conseillée</button></div>
     <div class="bal">${esc(b.t)}</div><p class="hint">${esc(b.d)}</p><div class="meter" role="img" aria-label="Équilibre : ${esc(b.t)}"><i style="left:${pos}%"></i></div><div class="mlab"><span>Avantage loups</span><span>Avantage village</span></div>
     <p class="cnt">${cardsFor(n,c)} cartes pour ${n} joueurs${c.voleur?', dont 2 au centre pour le Voleur':''} · ${w} carte${w>1?'s':''} de loup</p>
