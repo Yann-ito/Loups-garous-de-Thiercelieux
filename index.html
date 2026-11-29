@@ -244,7 +244,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <h3>La nuit, avec le narrateur vocal</h3>
 <ul><li>Le téléphone est posé au centre et tout le monde ferme les yeux.</li>
 <li>Le conteur appelle les rôles un par un. Seul le rôle appelé ouvre les yeux, prend le téléphone, fait son choix, le repose et se rendort.</li>
-<li>Après chaque choix, le conteur attend entre 0 et 10 secondes, au hasard, avant de dire « … se rendort » : le temps de reposer le téléphone, sans que la voix trahisse qui a joué.</li>
 <li>Si les cartes des morts sont révélées, un rôle mort n’est plus appelé. Sinon, il est quand même appelé, pour que personne ne devine qui est encore en jeu.</li></ul>
 <h3>La nuit, en tour de table</h3>
 <p>Personne ne ferme les yeux. Le téléphone fait le tour de la table en permanence, et chacun agit en secret quand il l’a en main.</p>
@@ -453,10 +452,8 @@ async function night(){
     await UI.announce(G.night===1?'La nuit tombe sur Thiercelieux… Les volets se ferment, les lanternes s’éteignent une à une. Le village s’endort. Fermez tous les yeux.':'La nuit retombe sur Thiercelieux… Le village s’endort. Fermez les yeux.',G.night===1?'night1':'nightN');
     for(const st of STEPS){if(st.tour||!present(st)||!applies(st))continue;
       await UI.announce(st.wake,'wake_'+st.id);const hs=holdersFor(st);
-      if(hs.length)await st.act({mode:'vocal',hs});
-      /* silence au hasard avant « … se rendort » (plus long si personne ne joue ce rôle), pour que rien ne trahisse qui a joué */
-      UI.dark('Repose le téléphone au centre et ferme les yeux.');
-      await UI.announce(st.sleep,'sleep_'+st.id,(hs.length?0:4500+Math.random()*4000)+Math.random()*10000);await UI.wait(600)}
+      if(hs.length)await st.act({mode:'vocal',hs});else await UI.wait(4500+Math.random()*4000);
+      UI.dark();await UI.announce(st.sleep,'sleep_'+st.id);await UI.wait(600)}
   }else{
     await UI.announce('La nuit tombe sur Thiercelieux… Le téléphone passe de main en main : chacun agit en secret.','nightTour');
     const a=alive(),s=(G.night-1)%a.length,order=[...a.slice(s),...a.slice(0,s)];
@@ -600,7 +597,7 @@ function frVoice(){const f=frVoices();if(cfg.voiceURI){const v=f.find(v=>v.voice
 const chunks=t=>String(t).replace(/\s+/g,' ').split(/(?<=[.!?…:;])\s+/).filter(Boolean);
 function sayOne(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text),v=frVoice();u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=+cfg.rate||1;u.pitch=+cfg.pitch||1;u.volume=1;
   let d=0;const f=()=>{if(!d){d=1;clearTimeout(to);res()}};u.onend=f;u.onerror=f;const to=setTimeout(f,2500+text.length*95/(+cfg.rate||1));speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){res()}})}
-let sq=Promise.resolve(),sqTok=0;
+let sq=Promise.resolve(),sqTok=0,curSrc=null;
 const enqueue=fn=>{const t=sqTok,p=sq.then(()=>t===sqTok?fn(t):null);sq=p.catch(()=>{});return p};
 const nap=ms=>new Promise(r=>setTimeout(r,ms));
 async function ttsRun(text,t){if(!('speechSynthesis' in window))return;for(const c of chunks(text)){if(t!==sqTok)return;await sayOne(c);if(t!==sqTok)return;await nap(/…$/.test(c)?700:/[:;]$/.test(c)?300:420)}}
@@ -610,14 +607,11 @@ const CLIPS=new Set(["ancien", "corbeau", "dawnTour", "dawnVocal", "death_bouc",
 const bufs={};
 /* Les phrases enregistrées passent par un seul lecteur <audio> débloqué au premier toucher :
    sur iPhone, Web Audio se tait avec le bouton silencieux et après une mise en veille, pas le lecteur audio. */
-/* Les phrases de Paul passent par un seul lecteur <audio>, débloqué au premier toucher.
-   Les pauses de la nuit sont du silence ajouté au début de la phrase suivante : le lecteur ne s'arrête jamais
-   longtemps, et l'iPhone n'a pas l'occasion de le bloquer. */
 const SILENT='data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-let AEL=null,aelOk=false,curStop=null;
+let AEL=null,aelOk=false;
 function actx(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   if(!AEL){AEL=new Audio();AEL.setAttribute('playsinline','');AEL.preload='auto'}
-  if(!aelOk&&AEL.paused&&!curStop){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
+  if(!aelOk&&AEL.paused){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
   return AEL}
 const useIA=()=>cfg.engine==='tom'||cfg.engine==='pierre'||cfg.engine==='paul';
 /* voix de Paul K (ElevenLabs) : phrases + prénoms ; un prénom absent est lu par la voix du téléphone */
@@ -626,37 +620,28 @@ const PAULK={night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour'
 function paulFile(k){if(PAULK[k])return PAULK[k];let m;if((m=/^(wake|sleep)_(.+)$/.exec(k)))return (m[1]==='wake'?'reveil_':'dodo_')+(m[2]==='chien'?'chien_loup':m[2]);if((m=/^death_(.+)$/.exec(k)))return 'mort_'+m[1];if((m=/^role_(.+)$/.exec(k)))return 'carte_'+m[1];if((m=/^win_(.+)$/.exec(k)))return 'fin_'+m[1];return null}
 const nameSlug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_+|_+$/g,'');
 const paulName=n=>{const f='prenom_'+nameSlug(n);return PAUL.has(f)?f:null};
-function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>{const bl=b.type?b:new Blob([b],{type:'audio/mpeg'});return{blob:bl,url:URL.createObjectURL(bl)}});bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
-/* silence MP3 au même format que les phrases de Paul, découpé trame par trame (26 ms) */
-let SILF=null;
-function silFrames(){if(!SILF)SILF=fetch('audio/paul/silence.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(ab=>{const u=new Uint8Array(ab),off=[],BR=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320],SR=[44100,48000,32000];
-  let i=0;while(i+4<=u.length){if(u[i]===255&&(u[i+1]&224)===224){const br=BR[u[i+2]>>4]*1000,sr=SR[(u[i+2]>>2)&3],pad=(u[i+2]>>1)&1;if(!br||!sr){i++;continue}off.push(i);i+=Math.floor(144*br/sr)+pad}else i++}
-  off.push(u.length);return{u,off}});SILF.catch(()=>{SILF=null});return SILF}
-const stripId3=u=>{if(u[0]===73&&u[1]===68&&u[2]===51){const z=((u[6]&127)<<21)|((u[7]&127)<<14)|((u[8]&127)<<7)|(u[9]&127);return u.subarray(10+z)}return u};
-async function baked(c,pre){const s=await silFrames(),n=Math.max(1,Math.min(s.off.length-1,Math.round(pre/26.122))),clip=stripId3(new Uint8Array(await c.blob.arrayBuffer()));
-  return URL.createObjectURL(new Blob([s.u.subarray(0,s.off[n]),clip],{type:'audio/mpeg'}))}
-function playUntil(start,stop,ms){return new Promise((res,rej)=>{let d=0;const f=e=>{if(d)return;d=1;clearTimeout(to);if(curStop===halt)curStop=null;e?rej(e):res()};
-  const halt=()=>{try{stop()}catch(e){}f()};curStop=halt;let to=setTimeout(()=>f(),ms);start(f,ms2=>{clearTimeout(to);to=setTimeout(()=>f(),ms2)})})}
-async function playClip(k,t,pre){const c=await loadClip(k);if(t!==sqTok)return;let url=c.url,tmp=null;
-  if(pre>0){if(cfg.engine==='paul'){try{tmp=url=await baked(c,pre)}catch(e){await nap(pre)}}else await nap(pre)}
-  if(t!==sqTok)return;const a=actx();
-  try{await playUntil((f,re)=>{a.onended=()=>f();a.onerror=()=>f(new Error('audio'));a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0)re(a.duration*1000+1500)};
-    a.src=url;a.currentTime=0;const p=a.play();if(p)p.then(()=>{aelOk=true}).catch(e=>f(e))},()=>a.pause(),(pre||0)+20000)}
-  finally{a.onended=a.onerror=a.onloadedmetadata=null;if(tmp)setTimeout(()=>URL.revokeObjectURL(tmp),1000)}}
-function voice(keys,text,force,pre){if((!cfg.voice&&!force)||!text)return Promise.resolve();keys=keys?[].concat(keys):[];
+function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'})));bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
+async function playClip(k,t){const url=await loadClip(k);if(t!==sqTok)return;const a=actx();curSrc=a;
+  await new Promise((res,rej)=>{let done=0,to=0;const end=e=>{if(done)return;done=1;clearTimeout(to);a.onended=a.onerror=a.onloadedmetadata=null;e?rej(e):res()};
+    a.onended=()=>end();a.onerror=()=>end(new Error('audio'));
+    a.onloadedmetadata=()=>{if(isFinite(a.duration)){clearTimeout(to);to=setTimeout(()=>end(),a.duration*1000+1500)}};
+    to=setTimeout(()=>end(),20000);a.src=url;a.currentTime=0;
+    const p=a.play();if(p)p.then(()=>{aelOk=true}).catch(e=>end(e))});
+  if(curSrc===a)curSrc=null}
+function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();keys=keys?[].concat(keys):[];
   if(cfg.engine==='paul'){const parts=[];
     for(const it of keys){let f=null;
       if(typeof it==='string')f=paulFile(it);
       else if(it.n!=null){f=paulName(it.n);if(!f){parts.push({t:it.n});continue}}
       else f=it.p||(it.k&&paulFile(it.k));
-      if(!f||!PAUL.has(f))return pre?nap(pre).then(()=>speak(text,force)):speak(text,force);parts.push({f})}
-    if(!parts.length)return pre?nap(pre).then(()=>speak(text,force)):speak(text,force);
-    return enqueue(async t=>{let w=pre||0;if(w&&!parts[0].f){await nap(w);w=0}amb.duck(true);try{for(const x of parts){if(t!==sqTok)break;if(x.f){await playClip(x.f,t,w);w=0}else await ttsRun(x.t,t);await nap(140)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
+      if(!f||!PAUL.has(f))return speak(text,force);parts.push({f})}
+    if(!parts.length)return speak(text,force);
+    return enqueue(async t=>{amb.duck(true);try{for(const x of parts){if(t!==sqTok)break;if(x.f)await playClip(x.f,t);else await ttsRun(x.t,t);await nap(140)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
   keys=keys.map(it=>typeof it==='string'?it:it.k).filter(Boolean);
-  if(!useIA()||!keys.length||!keys.every(k=>CLIPS.has(k)))return pre?nap(pre).then(()=>speak(text,force)):speak(text,force);
-  return enqueue(async t=>{let w=pre||0;amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t,w);w=0;await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
+  if(!useIA()||!keys.length||!keys.every(k=>CLIPS.has(k)))return speak(text,force);
+  return enqueue(async t=>{amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t);await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
 function preload(){if(!useIA())return;let i=0;const ks=cfg.engine==='paul'?[...PAUL].filter(f=>!f.startsWith('prenom_')).concat(G?G.players.map(p=>paulName(p.name)).filter(Boolean):[]):[...CLIPS];const next=()=>{if(i<ks.length&&G)loadClip(ks[i++]).catch(()=>{}).finally(next)};next();next()}
-function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{curStop&&curStop()}catch(e){}curStop=null;amb.duck(false)}
+function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{if(curSrc){curSrc.pause();curSrc.dispatchEvent(new Event('ended'))}}catch(e){}curSrc=null;amb.duck(false)}
 const unlockAudio=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
 /* ---- ambiance : vent et grillons, générés dans le navigateur ---- */
 const amb={ctx:null,g:null,ck:null,night:true,ducked:false,
@@ -728,9 +713,8 @@ const UI={
   phase(k,label){document.documentElement.dataset.phase=k;$('#ph').textContent=label;amb.phase(k)},
   wait(ms){const t=tok;return new Promise((res,rej)=>setTimeout(()=>t===tok?res():rej(STOP),ms))},
   dark(t){screen(narr(t||''))},
-  async announce(text,key,pre){const t=tok;
-    if(cfg.voice){if(!pre)screen(narr(text));await voice(key,text,false,pre)}
-    else if(pre){await UI.wait(pre);screen(narr(text,cfg.night==='vocal'));if(cfg.night==='vocal')await new Promise(r=>{$('#nx').onclick=r})}
+  async announce(text,key){const t=tok;
+    if(cfg.voice){screen(narr(text));await voice(key,text)}
     else if(cfg.night==='vocal')await new Promise(r=>{screen(narr(text,true));$('#nx').onclick=r});
     else{screen(narr(text));await UI.wait(1500)}
     live(t)},
@@ -798,7 +782,7 @@ function startGame(){
   const dup=nm.find((x,i)=>nm.findIndex(y=>y.toLowerCase()===x.toLowerCase())!==i);
   if(err||dup){const e=$('#err');if(e)e.textContent=err||`Deux joueurs s’appellent « ${dup} ».`;return}
   tok++;G=deal();G.token=tok;document.body.classList.add('ingame');$('#quit').hidden=false;$('#vx').hidden=false;voiceBtn();
-  actx();unlockAudio();amb.start();keepAwake();preload();if(cfg.engine==='paul')silFrames().catch(()=>{});
+  actx();unlockAudio();amb.start();keepAwake();preload();
   runGame().catch(e=>{console.error(e);screen(`${head({title:'Oups, la partie a planté',text:String(e&&e.message||e)})}<div class="acts"><button class="btn" id="bk">Retour aux réglages</button></div>`);$('#bk').onclick=quit});
 }
 function quit(){tok++;G=null;hush();amb.stop();try{wakeLock?.release()}catch(e){}setup()}
