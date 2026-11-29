@@ -19,6 +19,17 @@
 @font-face{font-family:'Alegreya Sans';font-weight:400;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Alegreya Sans';font-weight:500;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Alegreya Sans';font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-display:swap}
+
+/* règles */
+#rules{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--ink)}
+#rules::backdrop{background:#030809cc}
+#rules .rh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--sf);border-bottom:1px solid var(--ln)}
+#rules .rh h2{margin:0;font-size:28px}
+#rules .rb{padding:6px 20px 22px;font-size:16px}
+#rules h3{font-size:21px;margin:20px 0 6px}
+#rules ol,#rules ul{padding-left:1.3em;margin:6px 0}
+#rules li{margin:5px 0}
+#rules .note{border-left:3px solid var(--moon);background:var(--sf2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
 </style>
 <style>
 /* VOICE   une veillée entre amis : jeu de société illustré, mystérieux mais lisible à la lueur d’un écran
@@ -165,9 +176,40 @@ html{overscroll-behavior-y:none}
 <body>
 <header class="scene" aria-hidden="false">
   <svg id="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le village de Thiercelieux"></svg>
-  <div class="bar"><span class="ph" id="ph"></span><button class="pill" id="vx" hidden></button><button class="pill" id="quit" hidden>Quitter</button></div>
+  <div class="bar"><span class="ph" id="ph"></span><button class="pill" id="rl">Règles</button><button class="pill" id="vx" hidden></button><button class="pill" id="quit" hidden>Quitter</button></div>
 </header>
 <main id="app"></main>
+<dialog id="rules" aria-labelledby="rlt"><div class="rh"><h2 id="rlt">Règles</h2><button class="pill" id="rlx">Fermer</button></div><div class="rb">
+<h3>Le but</h3>
+<p>Chaque nuit, les Loups-Garous dévorent un villageois. Chaque jour, le village vote pour éliminer un suspect. Le village gagne quand tous les loups sont morts ; les loups gagnent quand il ne reste plus qu’eux. Certains rôles jouent seuls et ont leur propre victoire, comme le Loup Blanc, le Joueur de flûte ou l’Ange, et deux amoureux de camps différents gagnent ensemble s’ils restent les deux derniers.</p>
+<h3>Avant de jouer</h3>
+<ul><li>Choisis le nombre de joueurs et écris les prénoms dans l’ordre où vous êtes assis.</li>
+<li>Choisis l’édition, Classique ou Spéciale : une composition équilibrée est proposée, que tu peux modifier rôle par rôle.</li>
+<li>Choisis le mode de nuit : narrateur vocal ou tour de table.</li></ul>
+<h3>La distribution</h3>
+<p>Le téléphone passe de main en main. Chacun regarde sa carte en secret, la cache, puis passe le téléphone au suivant.</p>
+<h3>La nuit, avec le narrateur vocal</h3>
+<ul><li>Le téléphone est posé au centre et tout le monde ferme les yeux.</li>
+<li>Le conteur appelle les rôles un par un. Seul le rôle appelé ouvre les yeux, prend le téléphone, fait son choix, le repose et se rendort.</li>
+<li>Après chaque choix, le conteur attend entre 0 et 10 secondes, au hasard, avant de dire « … se rendort » : le temps de reposer le téléphone, sans que la voix trahisse qui a joué.</li>
+<li>Si les cartes des morts sont révélées, un rôle mort n’est plus appelé. Sinon, il est quand même appelé, pour que personne ne devine qui est encore en jeu.</li></ul>
+<h3>La nuit, en tour de table</h3>
+<p>Personne ne ferme les yeux. Le téléphone fait le tour de la table et chacun agit en secret.</p>
+<ol><li>Chaque fois que quelqu’un a voté, on attend <b>20 secondes</b>, pour réfléchir ou se mettre d’accord.</li>
+<li>Puis tout le monde se fait passer le téléphone et le garde <b>quelques secondes</b>, pour que les joueurs concernés puissent inscrire leurs votes.</li>
+<li>Ceux qui n’ont rien à faire répondent quand même à une question, comme « Qui te paraît le plus suspect ? ». Comme tout le monde garde le téléphone le même temps, personne ne peut deviner qui a un rôle.</li></ol>
+<p class="note">Ne regardez jamais l’écran de votre voisin, et rendez le téléphone sur l’écran « Passe le téléphone à… ».</p>
+<h3>Le jour</h3>
+<ol><li>Le village se réveille et le téléphone annonce les morts de la nuit, avec leur carte si l’option est activée.</li>
+<li>Le premier jour, le village élit son <b>Maire</b> : sa voix compte double et il tranche les égalités. À sa mort, il désigne son successeur.</li>
+<li>Le village débat, avec un chrono réglable.</li>
+<li>On vote à main levée, puis on reporte les voix contre chaque joueur dans le téléphone. Le joueur qui en a le plus est éliminé et sa carte est révélée.</li></ol>
+<h3>Les morts</h3>
+<p>Un joueur éliminé ne parle plus et ne vote plus. Certains rôles agissent encore en mourant : le Chasseur emporte quelqu’un avec lui, et un amoureux meurt de chagrin avec l’autre.</p>
+<h3>Fin de la partie</h3>
+<p>Le téléphone annonce la victoire dès qu’un camp a gagné, puis révèle toutes les cartes et le récit de la partie.</p>
+</div></dialog>
+
 <script>
 {
 /*@engine*/
@@ -351,7 +393,9 @@ async function night(){
     for(const st of STEPS){if(st.tour||!present(st)||!applies(st))continue;
       await UI.announce(st.wake,'wake_'+st.id);const hs=holdersFor(st);
       if(hs.length)await st.act({mode:'vocal',hs});else await UI.wait(4500+Math.random()*4000);
-      UI.dark();await UI.announce(st.sleep,'sleep_'+st.id);await UI.wait(600)}
+      /* le temps que le téléphone s'éloigne de celui qui a joué : aléatoire, pour que la voix ne le trahisse pas */
+      UI.dark('Repose le téléphone au centre et ferme les yeux.');await UI.wait(Math.random()*10000);
+      await UI.announce(st.sleep,'sleep_'+st.id);await UI.wait(600)}
   }else{
     await UI.announce('La nuit tombe sur Thiercelieux… Le téléphone passe de main en main : chacun agit en secret.','nightTour');
     const a=alive(),s=(G.night-1)%a.length,order=[...a.slice(s),...a.slice(0,s)];
@@ -610,7 +654,7 @@ const UI={
   card:k=>cardHTML(k),
   phase(k,label){document.documentElement.dataset.phase=k;$('#ph').textContent=label;amb.phase(k)},
   wait(ms){const t=tok;return new Promise((res,rej)=>setTimeout(()=>t===tok?res():rej(STOP),ms))},
-  dark(){screen(narr(''))},
+  dark(t){screen(narr(t||''))},
   async announce(text,key){const t=tok;
     if(cfg.voice){screen(narr(text));await voice(key,text)}
     else if(cfg.night==='vocal')await new Promise(r=>{screen(narr(text,true));$('#nx').onclick=r});
@@ -684,6 +728,10 @@ function startGame(){
   runGame().catch(e=>{console.error(e);screen(`${head({title:'Oups, la partie a planté',text:String(e&&e.message||e)})}<div class="acts"><button class="btn" id="bk">Retour aux réglages</button></div>`);$('#bk').onclick=quit});
 }
 function quit(){tok++;G=null;hush();amb.stop();try{wakeLock?.release()}catch(e){}setup()}
+/* règles */
+$('#rl').onclick=()=>{const d=$('#rules');if(d.showModal)d.showModal();else d.setAttribute('open','')};
+$('#rlx').onclick=()=>{const d=$('#rules');if(d.close)d.close();else d.removeAttribute('open')};
+$('#rules').addEventListener('click',e=>{if(e.target.id==='rules')$('#rlx').click()});
 const voiceBtn=()=>{$('#vx').textContent=cfg.voice?'Voix : oui':'Voix : non'};
 $('#vx').onclick=()=>{cfg.voice=!cfg.voice;save();voiceBtn();if(!cfg.voice)hush()};
 $('#quit').onclick=()=>{const b=$('#quit');if(b.dataset.c){delete b.dataset.c;b.textContent='Quitter';quit()}else{b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.c;b.textContent='Quitter'},3000)}};
