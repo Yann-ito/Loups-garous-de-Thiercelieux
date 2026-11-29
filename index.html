@@ -19,66 +19,6 @@
 @font-face{font-family:'Alegreya Sans';font-weight:400;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Alegreya Sans';font-weight:500;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Alegreya Sans';font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-display:swap}
-
-/* règles */
-.sheet{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--ink)}
-.sheet::backdrop{background:#030809cc}
-.sheet .rh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--sf);border-bottom:1px solid var(--ln)}
-.sheet .rh h2{margin:0;font-size:28px}
-.sheet .rb{padding:6px 20px 22px;font-size:16px}
-.sheet h3{font-size:21px;margin:20px 0 6px}
-.sheet ol,.sheet ul{padding-left:1.3em;margin:6px 0}
-.sheet li{margin:5px 0}
-.sheet .note{border-left:3px solid var(--moon);background:var(--sf2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
-
-/* boutons flottants */
-.fab{position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:1px solid #ffffff38;background:#0b1416d9;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px #0006}
-.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fab:active{transform:scale(.93)}
-.fab[hidden]{display:none}
-#rl{left:max(12px,env(safe-area-inset-left))}
-.fabs{position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
-.fabs .fab{position:relative;top:0}
-#quit.arm{background:var(--red);border-color:var(--red);color:#fff}
-#quit.arm::after{content:"Toucher encore pour quitter";position:absolute;top:54px;right:0;white-space:nowrap;background:var(--red);color:#fff;font:600 14px 'Alegreya Sans',sans-serif;padding:6px 10px;border-radius:10px}
-.bar{padding-left:70px;padding-right:70px;min-height:66px}
-body.ingame .bar{padding-right:174px}
-/* distribuer : bouton flottant en bas */
-#go.fly{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 32px));gap:10px;box-shadow:0 8px 24px #000a}
-#go.fly svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}
-#go.fly:active{transform:translateX(-50%) scale(.97)}
-.setup-pad{height:84px}
-/* historique */
-.hg{border:1px solid var(--ln);border-radius:14px;background:var(--sf2);padding:12px 14px;margin:10px 0}
-.hg summary{display:block;cursor:pointer;list-style:none}
-.hg summary::-webkit-details-marker{display:none}
-.hg .hw{font-family:'IM Fell English SC',Georgia,serif;font-size:20px}
-.hg .hd{color:var(--mut);font-size:14px}
-.hg ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
-.hg li{display:flex;justify-content:space-between;gap:10px;font-size:15px}
-.hg li.dead{opacity:.6}
-.hg ol{font-size:14px;color:var(--mut);padding-left:1.2em}
-.hempty{color:var(--mut);text-align:center;padding:24px 0}
-
-/* pas de zoom au double-toucher quand on appuie vite plusieurs fois (iPhone) */
-html,body,button,input,select,label,a,summary{touch-action:manipulation}
-
-/* fenêtres Règles / Historique : sous l'heure et au-dessus de la barre d'accueil de l'iPhone */
-dialog.sheet{top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);margin:auto}
-dialog.sheet .rh{z-index:2;-webkit-backdrop-filter:none;backdrop-filter:none}
-/* écrans des amoureux */
-.lovebig{text-align:center;border-radius:22px;padding:26px 18px 22px;margin:4px 0 8px}
-.lovebig.yes{background:radial-gradient(circle at 50% 30%,#ee93ad55,#ee93ad14 70%);border:2px solid var(--love);color:var(--ink)}
-.lovebig.no{background:var(--sf2);border:2px dashed var(--ln);color:var(--mut)}
-.lovebig .lh svg{width:120px;height:120px}
-.lovebig.yes .lh svg{fill:var(--love);filter:drop-shadow(0 0 18px #ee93ad99);animation:beat 1.1s ease-in-out infinite}
-@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
-@media(prefers-reduced-motion:reduce){.lovebig.yes .lh svg{animation:none}}
-.lovebig .l1{font-family:'IM Fell English SC',Georgia,serif;font-size:34px;line-height:1.1;margin:10px 0 0}
-.lovebig.yes .l1{color:var(--love)}
-.lovebig .l2{margin:4px 0 0;font-size:18px}
-.lovebig .l3{font-family:'IM Fell English SC',Georgia,serif;font-size:42px;line-height:1.1;margin:2px 0 12px;color:var(--ink)}
-.lovebig .l4{font-size:15px;margin:10px 0 0;color:var(--mut)}
 </style>
 <style>
 /* VOICE   une veillée entre amis : jeu de société illustré, mystérieux mais lisible à la lueur d’un écran
@@ -219,49 +159,15 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .bar{padding-top:max(10px,env(safe-area-inset-top))}
 .scene{box-sizing:content-box;padding-top:env(safe-area-inset-top)}
 #app{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
-
+html{overscroll-behavior-y:none}
 </style>
 </head>
 <body>
 <header class="scene" aria-hidden="false">
   <svg id="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le village de Thiercelieux"></svg>
-  <div class="bar"><span class="ph" id="ph"></span></div>
+  <div class="bar"><span class="ph" id="ph"></span><button class="pill" id="vx" hidden></button><button class="pill" id="quit" hidden>Quitter</button></div>
 </header>
 <main id="app"></main>
-<button class="fab" id="rl" aria-label="Règles" title="Règles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5Z"/><path d="M12 6v13.5"/></svg></button>
-<div class="fabs"><button class="fab" id="vx" hidden></button><button class="fab" id="quit" hidden aria-label="Quitter la partie" title="Quitter la partie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8"/><path d="M11 12h10M17.5 8.5 21 12l-3.5 3.5"/></svg></button><button class="fab" id="hs" aria-label="Historique des parties" title="Historique des parties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.5V8h4.5"/><path d="M12 7.5V12l3 2"/></svg></button></div>
-<dialog id="hist" class="sheet" aria-labelledby="hst"><div class="rh"><h2 id="hst">Historique</h2><button class="pill" id="hsx">Fermer</button></div><div class="rb" id="hsb"></div></dialog>
-
-<dialog id="rules" class="sheet" aria-labelledby="rlt"><div class="rh"><h2 id="rlt">Règles</h2><button class="pill" id="rlx">Fermer</button></div><div class="rb">
-<h3>Le but</h3>
-<p>Chaque nuit, les Loups-Garous dévorent un villageois. Chaque jour, le village vote pour éliminer un suspect. Le village gagne quand tous les loups sont morts ; les loups gagnent quand il ne reste plus qu’eux. Certains rôles jouent seuls et ont leur propre victoire, comme le Loup Blanc, le Joueur de flûte ou l’Ange, et deux amoureux de camps différents gagnent ensemble s’ils restent les deux derniers.</p>
-<h3>Avant de jouer</h3>
-<ul><li>Choisis le nombre de joueurs et écris les prénoms dans l’ordre où vous êtes assis.</li>
-<li>Choisis l’édition, Classique ou Spéciale : une composition équilibrée est proposée, que tu peux modifier rôle par rôle.</li>
-<li>Choisis le mode de nuit : narrateur vocal ou tour de table.</li></ul>
-<h3>La distribution</h3>
-<p>Le téléphone passe de main en main. Chacun regarde sa carte en secret, la cache, puis passe le téléphone au suivant.</p>
-<h3>La nuit, avec le narrateur vocal</h3>
-<ul><li>Le téléphone est posé au centre et tout le monde ferme les yeux.</li>
-<li>Le conteur appelle les rôles un par un. Seul le rôle appelé ouvre les yeux, prend le téléphone, fait son choix, le repose et se rendort.</li>
-<li>Si les cartes des morts sont révélées, un rôle mort n’est plus appelé. Sinon, il est quand même appelé, pour que personne ne devine qui est encore en jeu.</li></ul>
-<h3>La nuit, en tour de table</h3>
-<p>Personne ne ferme les yeux. Le téléphone fait le tour de la table en permanence, et chacun agit en secret quand il l’a en main.</p>
-<ol><li>Chacun garde le téléphone <b>quelques secondes</b>, puis le passe à son voisin.</li>
-<li>Les joueurs qui ont un rôle à jouer cette nuit-là font leur choix pendant ce temps.</li>
-<li>Ceux qui n’ont rien à faire répondent quand même à une question, comme « Qui te paraît le plus suspect ? ». Comme tout le monde garde le téléphone le même temps, personne ne peut deviner qui a un rôle.</li></ol>
-<p class="note">Ne regardez jamais l’écran de votre voisin, et rendez le téléphone sur l’écran « Passe le téléphone à… ».</p>
-<h3>Le jour</h3>
-<ol><li>Le village se réveille et le téléphone annonce les morts de la nuit, avec leur carte si l’option est activée.</li>
-<li>Le premier jour, le village élit son <b>Maire</b> : sa voix compte double et il tranche les égalités. À sa mort, il désigne son successeur.</li>
-<li>Le village débat, avec un chrono réglable.</li>
-<li>On vote à main levée, puis on reporte les voix contre chaque joueur dans le téléphone. Le joueur qui en a le plus est éliminé et sa carte est révélée.</li></ol>
-<h3>Les morts</h3>
-<p>Un joueur éliminé ne parle plus et ne vote plus. Certains rôles agissent encore en mourant : le Chasseur emporte quelqu’un avec lui, et un amoureux meurt de chagrin avec l’autre.</p>
-<h3>Fin de la partie</h3>
-<p>Le téléphone annonce la victoire dès qu’un camp a gagné, puis révèle toutes les cartes et le récit de la partie.</p>
-</div></dialog>
-
 <script>
 {
 /*@engine*/
@@ -271,8 +177,8 @@ const rnd=a=>a[Math.random()*a.length|0];
 const CAMP={village:{n:'Village',cls:'vil'},loups:{n:'Loups-Garous',cls:'lg'},solo:{n:'Solitaire',cls:'solo'}};
 const R={
  villageois:{n:'Simple Villageois',c:'village',set:'base',w:1,d:'Aucun pouvoir. Ta parole et ton vote sont tes seules armes.'},
- loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
- voyante:{n:'Voyante',c:'village',set:'base',w:7,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
+ loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,min:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
+ voyante:{n:'Voyante',c:'village',set:'base',w:7,min:1,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
  sorciere:{n:'Sorcière',c:'village',set:'base',w:4,d:'Une potion de vie pour sauver la victime des loups, une potion de mort pour éliminer un joueur. Chacune ne sert qu’une fois.'},
  chasseur:{n:'Chasseur',c:'village',set:'base',w:3,d:'Quand tu meurs, tu emportes aussitôt un joueur de ton choix.'},
  cupidon:{n:'Cupidon',c:'village',set:'base',w:-2,d:'La première nuit, tu unis deux amoureux. Si l’un meurt, l’autre meurt de chagrin.'},
@@ -322,6 +228,8 @@ function validComp(n,c){
   if(n<NMIN||n>NMAX)return `Il faut entre ${NMIN} et ${NMAX} joueurs.`;
   const tot=cardsFor(n,c);let s=0;for(const k in c)s+=c[k];
   if(s!==tot)return 'Le nombre de cartes ne correspond pas au nombre de joueurs.';
+  if(!c.voyante)return 'La Voyante est indispensable.';
+  if(wolfCards(c)<1)return 'Il faut au moins un loup-garou.';
   if(wolfCards(c)*2>=n)return 'Il y a trop de loups : ils doivent être moins nombreux que les autres joueurs.';
   return '';
 }
@@ -365,22 +273,12 @@ async function actChien(x){const p=x.hs[0];const r=await UI.choose({kick:'Chien-
 async function actCupidon(x){const r=await UI.choose({kick:'Cupidon',title:'Désigne deux amoureux',text:'Tu peux te choisir toi-même.',list:opts(alive(),x.hs[0]),n:2,ok:'Unir ces deux joueurs'});
   r.forEach(id=>P(id).lover=true);G.lovers=r;log(`Cupidon unit ${P(r[0]).name} et ${P(r[1]).name}.`)}
 async function actAmoureux(x){const [a,b]=G.lovers.map(P),txt='Si l’un de vous meurt, l’autre meurt de chagrin. Si vous êtes de camps différents, vous gagnez ensemble en restant les deux derniers.';
-  if(x.mode==='vocal'){
-    /* chacun regarde à son tour, comme pour la distribution : personne ne sait qui est amoureux */
-    await UI.info({kick:'Les amoureux',title:'Ouvrez tous les yeux',text:'Le téléphone passe de main en main. Chacun découvre en secret s’il est amoureux, puis le passe au suivant.',ok:'Commencer'});
-    for(const q of alive()){await UI.handoff(q,'Les amoureux');
-      if(q===a||q===b)await loveScreen(q===a?b:a,txt);else await noLoveScreen()}
-    return}
-  return loveScreen(x.p===a?b:a,txt)}
-/* écrans des amoureux : impossibles à confondre, même lus en une seconde */
-function loveScreen(o,txt){return UI.info({kick:'Cupidon t’a touché',title:'',html:`<div class="lovebig yes"><div class="lh">${ICON_HEART}</div><p class="l1">Tu es amoureux</p><p class="l2">de</p><p class="l3">${esc(o.name)}</p><p class="l4">${esc(txt)}</p></div>`,ok:'J’ai compris'})}
-function noLoveScreen(){return UI.info({kick:'Les amoureux',title:'',html:`<div class="lovebig no"><div class="lh">${ICON_NOHEART}</div><p class="l1">Tu n’es pas amoureux</p><p class="l4">Cupidon ne t’a pas choisi. Passe le téléphone au suivant.</p></div>`,ok:'J’ai compris'})}
-const ICON_HEART='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 8 46 20 30C30 17 45 20 50 33C55 20 70 17 80 30C92 46 80 66 50 88Z"/></svg>';
-const ICON_NOHEART='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 8 46 20 30C30 17 45 20 50 33C55 20 70 17 80 30C92 46 80 66 50 88Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M18 82L82 18" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>';
+  if(x.mode==='vocal')return UI.info({kick:'Les amoureux',title:`${a.name} et ${b.name}`,text:'Vous êtes amoureux. '+txt,ok:'Terminé'});
+  const o=x.p===a?b:a;return UI.info({kick:'Cupidon t’a touché',title:`Tu es amoureux de ${o.name}`,text:txt,ok:'Terminé'})}
 async function actEnfant(x){const p=x.hs[0];const r=await UI.choose({kick:'Enfant sauvage',title:'Choisis ton modèle',text:'S’il meurt, tu deviendras loup-garou.',list:opts(alive().filter(q=>q!==p)),ok:'Choisir'});G.enfantModel=r[0];log(`L’Enfant sauvage choisit ${P(r[0]).name} comme modèle.`)}
 async function actFamille(x,k){return UI.info({kick:R[k].n,title:names(holders(k)),text:k==='soeurs'?'Vous êtes sœurs : vous pouvez vous faire confiance.':'Vous êtes frères : vous pouvez vous faire confiance.',ok:'Terminé'})}
 async function actVoyante(x){const p=x.hs[0];if(!powerOk(p))return lost('voyante');
-  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),skip:'Ne rien faire',ok:'Sonder'});if(!r.length){log('La Voyante ne sonde personne.');return}const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
+  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),ok:'Sonder'});const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
   return UI.info({kick:'Voyante',title:`${t.name} est…`,html:UI.card(t.role),ok:'Terminé'})}
 async function actRenard(x){const p=x.hs[0];if(!powerOk(p))return lost('renard');
   if(!G.renardOk)return UI.info({kick:'Renard',title:'Tu as perdu ton flair',text:'Tu ne peux plus rien flairer.',ok:'Terminé'});
@@ -662,7 +560,7 @@ document.addEventListener('visibilitychange',()=>{if(G&&document.visibilityState
 
 /* ---- écrans communs ---- */
 function screen(h){app.innerHTML=`<div class="game">${h}</div>`;window.scrollTo(0,0)}
-const head=o=>`<div class="hd">${o.kick?`<p class="kick">${esc(o.kick)}</p>`:''}${o.title?`<h2>${esc(o.title)}</h2>`:''}${o.text?`<p>${esc(o.text)}</p>`:''}</div>`;
+const head=o=>`<div class="hd">${o.kick?`<p class="kick">${esc(o.kick)}</p>`:''}<h2>${esc(o.title||'')}</h2>${o.text?`<p>${esc(o.text)}</p>`:''}</div>`;
 const moonIc='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" class="orb"/><circle cx="24" cy="26" r="4" fill="#00000018"/><circle cx="38" cy="38" r="6" fill="#00000014"/></svg>';
 const narr=(t,btn)=>`<div class="narr"><div>${moonIc}<p>${esc(t)}</p>${btn?'<button class="btn" id="nx">C’est annoncé</button>':''}</div></div>`;
 const ICON={
@@ -712,7 +610,7 @@ const UI={
   card:k=>cardHTML(k),
   phase(k,label){document.documentElement.dataset.phase=k;$('#ph').textContent=label;amb.phase(k)},
   wait(ms){const t=tok;return new Promise((res,rej)=>setTimeout(()=>t===tok?res():rej(STOP),ms))},
-  dark(t){screen(narr(t||''))},
+  dark(){screen(narr(''))},
   async announce(text,key){const t=tok;
     if(cfg.voice){screen(narr(text));await voice(key,text)}
     else if(cfg.night==='vocal')await new Promise(r=>{screen(narr(text,true));$('#nx').onclick=r});
@@ -765,7 +663,7 @@ const UI={
     $('#go').onclick=()=>res(top.length===1?{kind:'elim',id:top[0].id,judge:jg()}:{kind:'tie',ids:top.map(p=>p.id),judge:jg()});
     $('#no').onclick=()=>res({kind:'none',judge:jg()});
     $('#rz').onclick=()=>{a.forEach(p=>c[p.id]=p.id===cb?2:0);upd()};upd()})},
-  end(o){const w=WIN[o.w];histAdd(o);UI.phase(o.w==='loups'||o.w==='loup_blanc'?'night':'day','Fin de partie');voice('win_'+o.w,w.t+'.');
+  end(o){const w=WIN[o.w];UI.phase(o.w==='loups'||o.w==='loup_blanc'?'night':'day','Fin de partie');voice('win_'+o.w,w.t+'.');
     const top=(m)=>Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([id,n])=>`${P(+id).name} (${n})`).join(', ');
     const ps=[...G.players].sort((x,y)=>y.alive-x.alive);
     screen(`<div class="win ${w.c}"><p class="kick">Fin de partie après ${G.night} nuit${G.night>1?'s':''}</p><h2>${esc(w.t)}</h2><p>${esc(w.d)}</p></div>
@@ -786,28 +684,9 @@ function startGame(){
   runGame().catch(e=>{console.error(e);screen(`${head({title:'Oups, la partie a planté',text:String(e&&e.message||e)})}<div class="acts"><button class="btn" id="bk">Retour aux réglages</button></div>`);$('#bk').onclick=quit});
 }
 function quit(){tok++;G=null;hush();amb.stop();try{wakeLock?.release()}catch(e){}setup()}
-/* historique des parties */
-const HKEY='lgt-hist-v1';
-const histGet=()=>{try{return JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){return[]}};
-function histAdd(o){try{const h=histGet();h.unshift({at:Date.now(),w:o.w,nights:G.night,mode:cfg.mode,night:cfg.night,
-  players:G.players.map(p=>({n:p.name,r:p.role,a:p.alive})),log:G.log.slice(0,200)});localStorage.setItem(HKEY,JSON.stringify(h.slice(0,40)))}catch(e){}}
-function histShow(){const h=histGet(),b=$('#hsb');
-  const fmt=t=>new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  b.innerHTML=h.length?h.map(g=>`<details class="hg"><summary><div class="hw">${esc((WIN[g.w]||{t:g.w}).t)}</div><div class="hd">${esc(fmt(g.at))} · ${g.players.length} joueurs · ${g.nights} nuit${g.nights>1?'s':''} · ${g.mode==='special'?'Spéciale':'Classique'}</div></summary>
-    <ul>${g.players.map(p=>`<li class="${p.a?'':'dead'}"><span>${esc(p.n)}</span><span class="${(CAMP[(R[p.r]||{}).c]||{}).cls||''}">${esc((R[p.r]||{n:p.r}).n)}${p.a?'':' · mort'}</span></li>`).join('')}</ul>
-    ${g.log&&g.log.length?`<details><summary class="hd">Le récit de la partie</summary><ol>${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}</details>`).join('')+'<button class="btn sec" id="hsc" style="margin-top:14px">Effacer l’historique</button>'
-    :'<p class="hempty">Aucune partie terminée pour l’instant.</p>';
-  const c=$('#hsc');if(c)c.onclick=()=>{if(c.dataset.c){localStorage.removeItem(HKEY);histShow()}else{c.dataset.c=1;c.textContent='Toucher encore pour tout effacer'}}}
-const openSheet=d=>{if(d.showModal)d.showModal();else d.setAttribute('open','')},closeSheet=d=>{if(d.close)d.close();else d.removeAttribute('open')};
-$('#hs').onclick=()=>{histShow();openSheet($('#hist'))};$('#hsx').onclick=()=>closeSheet($('#hist'));
-$('#hist').addEventListener('click',e=>{if(e.target.id==='hist')closeSheet($('#hist'))});
-/* règles */
-$('#rl').onclick=()=>{const d=$('#rules');if(d.showModal)d.showModal();else d.setAttribute('open','')};
-$('#rlx').onclick=()=>{const d=$('#rules');if(d.close)d.close();else d.removeAttribute('open')};
-$('#rules').addEventListener('click',e=>{if(e.target.id==='rules')$('#rlx').click()});
-const voiceBtn=()=>{const b=$('#vx');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/>${cfg.voice?'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;b.setAttribute('aria-label',cfg.voice?'Couper la voix':'Activer la voix');b.title=b.getAttribute('aria-label')};
+const voiceBtn=()=>{$('#vx').textContent=cfg.voice?'Voix : oui':'Voix : non'};
 $('#vx').onclick=()=>{cfg.voice=!cfg.voice;save();voiceBtn();if(!cfg.voice)hush()};
-$('#quit').onclick=()=>{const b=$('#quit');if(b.classList.contains('arm')){b.classList.remove('arm');quit()}else{b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000)}};
+$('#quit').onclick=()=>{const b=$('#quit');if(b.dataset.c){delete b.dataset.c;b.textContent='Quitter';quit()}else{b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.c;b.textContent='Quitter'},3000)}};
 
 /* ---- réglages ---- */
 function ensureCounts(){const c=cfg.counts;if(!c||validComp(cfg.n,c)||Object.keys(c).some(k=>!R[k]||(cfg.mode==='base'&&R[k].set!=='base'&&c[k])))cfg.counts=preset(cfg.n,cfg.mode)}
@@ -816,9 +695,9 @@ function setCount(k,d){const c={...cfg.counts},st=R[k].g||1,v=(c[k]||0)+d*st;
   const vil=cardsFor(cfg.n,c)-o;if(vil<0)return;c.villageois=vil;cfg.counts=c;save();renderComp()}
 function renderComp(){const c=cfg.counts,n=cfg.n,s=score(c),b=balance(s),pos=50+Math.max(-20,Math.min(20,s))*2.5,w=wolfCards(c);
   const ids=Object.keys(R).filter(k=>cfg.mode==='special'||R[k].set==='base');
-  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls;
+  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls,ess=k==='voyante'||k==='loup';
     const ctl=k==='villageois'?`<div class="stp"><output aria-label="Villageois, calculé automatiquement">${v}</output></div>`:`<div class="stp"><button data-k="${k}" data-d="-1" ${v-st<(R[k].min||0)?'disabled':''} aria-label="Retirer ${esc(R[k].n)}">−</button><output>${v}</output><button data-k="${k}" data-d="1" ${v+st>maxOf(k,n)||!free?'disabled':''} aria-label="Ajouter ${esc(R[k].n)}">+</button></div>`;
-    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
+    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${ess?'<span class="tag">indispensable</span>':''}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
   $('#comp').innerHTML=`<div class="row"><h3>Composition</h3><button class="lnk" id="rs">Composition conseillée</button></div>
     <div class="bal">${esc(b.t)}</div><p class="hint">${esc(b.d)}</p><div class="meter" role="img" aria-label="Équilibre : ${esc(b.t)}"><i style="left:${pos}%"></i></div><div class="mlab"><span>Avantage loups</span><span>Avantage village</span></div>
     <p class="cnt">${cardsFor(n,c)} cartes pour ${n} joueurs${c.voleur?', dont 2 au centre pour le Voleur':''} · ${w} carte${w>1?'s':''} de loup</p>
@@ -850,7 +729,7 @@ function setup(){
       <label class="tg"><span>Élire un Maire le premier jour</span><input type="checkbox" id="mr"></label>
       <label class="tg"><span>Révéler le rôle des morts</span><input type="checkbox" id="rv"></label>
       <div class="row" style="min-height:52px"><span>Durée du débat</span><div class="stp"><button id="dm" aria-label="30 secondes de moins">−</button><output id="dv" style="min-width:3.2em"></output><button id="dp" aria-label="30 secondes de plus">+</button></div></div></section>
-  </div><div class="stick"><section class="panel" id="comp"></section><p class="err" id="err" role="alert"></p><button class="btn big fly" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="9" height="13" rx="1.5" transform="rotate(-12 8 12.5)"/><rect x="10" y="4.5" width="9" height="13" rx="1.5" transform="rotate(10 14.5 11)"/></svg>Distribuer les cartes</button></div></div><div class="setup-pad"></div>`;
+  </div><div class="stick"><section class="panel" id="comp"></section><p class="err" id="err" role="alert"></p><button class="btn big" id="go">Distribuer les cartes</button></div></div>`;
   const seg=(id,key,hint,txt)=>{const el=$('#'+id);const paint=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg[key]));$('#'+hint).textContent=txt[cfg[key]]};
     el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(cfg[key]===b.dataset.v)return;cfg[key]=b.dataset.v;if(key==='mode')cfg.counts=preset(cfg.n,cfg.mode);save();paint();renderComp()});paint()};
   seg('ed','mode','edh',{base:'Les huit cartes de la boîte de base : Villageois, Loups-Garous, Voyante, Sorcière, Chasseur, Cupidon, Petite Fille et Voleur.',special:'Ajoute les personnages des extensions Nouvelle Lune et Personnages : Salvateur, Ancien, Loup Blanc, Joueur de flûte, Renard et bien d’autres.'});
