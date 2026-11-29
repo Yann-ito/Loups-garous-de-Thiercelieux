@@ -21,15 +21,64 @@
 @font-face{font-family:'Alegreya Sans';font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-display:swap}
 
 /* règles */
-#rules{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--ink)}
-#rules::backdrop{background:#030809cc}
-#rules .rh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--sf);border-bottom:1px solid var(--ln)}
-#rules .rh h2{margin:0;font-size:28px}
-#rules .rb{padding:6px 20px 22px;font-size:16px}
-#rules h3{font-size:21px;margin:20px 0 6px}
-#rules ol,#rules ul{padding-left:1.3em;margin:6px 0}
-#rules li{margin:5px 0}
-#rules .note{border-left:3px solid var(--moon);background:var(--sf2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+.sheet{width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--ln);border-radius:18px;background:var(--sf);color:var(--ink)}
+.sheet::backdrop{background:#030809cc}
+.sheet .rh{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--sf);border-bottom:1px solid var(--ln)}
+.sheet .rh h2{margin:0;font-size:28px}
+.sheet .rb{padding:6px 20px 22px;font-size:16px}
+.sheet h3{font-size:21px;margin:20px 0 6px}
+.sheet ol,.sheet ul{padding-left:1.3em;margin:6px 0}
+.sheet li{margin:5px 0}
+.sheet .note{border-left:3px solid var(--moon);background:var(--sf2);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0}
+
+/* boutons flottants */
+.fab{position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));width:46px;height:46px;border-radius:50%;border:1px solid #ffffff38;background:#0b1416d9;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px #0006}
+.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab:active{transform:scale(.93)}
+.fab[hidden]{display:none}
+#rl{left:max(12px,env(safe-area-inset-left))}
+.fabs{position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:8px}
+.fabs .fab{position:relative;top:0}
+#quit.arm{background:var(--red);border-color:var(--red);color:#fff}
+#quit.arm::after{content:"Toucher encore pour quitter";position:absolute;top:54px;right:0;white-space:nowrap;background:var(--red);color:#fff;font:600 14px 'Alegreya Sans',sans-serif;padding:6px 10px;border-radius:10px}
+.bar{padding-left:70px;padding-right:70px;min-height:66px}
+body.ingame .bar{padding-right:174px}
+/* distribuer : bouton flottant en bas */
+#go.fly{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 32px));gap:10px;box-shadow:0 8px 24px #000a}
+#go.fly svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;flex:none}
+#go.fly:active{transform:translateX(-50%) scale(.97)}
+.setup-pad{height:84px}
+/* historique */
+.hg{border:1px solid var(--ln);border-radius:14px;background:var(--sf2);padding:12px 14px;margin:10px 0}
+.hg summary{display:block;cursor:pointer;list-style:none}
+.hg summary::-webkit-details-marker{display:none}
+.hg .hw{font-family:'IM Fell English SC',Georgia,serif;font-size:20px}
+.hg .hd{color:var(--mut);font-size:14px}
+.hg ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:4px}
+.hg li{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.hg li.dead{opacity:.6}
+.hg ol{font-size:14px;color:var(--mut);padding-left:1.2em}
+.hempty{color:var(--mut);text-align:center;padding:24px 0}
+
+/* pas de zoom au double-toucher quand on appuie vite plusieurs fois (iPhone) */
+html,body,button,input,select,label,a,summary{touch-action:manipulation}
+
+/* fenêtres Règles / Historique : sous l'heure et au-dessus de la barre d'accueil de l'iPhone */
+dialog.sheet{top:calc(env(safe-area-inset-top) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);margin:auto}
+dialog.sheet .rh{z-index:2;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* écrans des amoureux */
+.lovebig{text-align:center;border-radius:22px;padding:26px 18px 22px;margin:4px 0 8px}
+.lovebig.yes{background:radial-gradient(circle at 50% 30%,#ee93ad55,#ee93ad14 70%);border:2px solid var(--love);color:var(--ink)}
+.lovebig.no{background:var(--sf2);border:2px dashed var(--ln);color:var(--mut)}
+.lovebig .lh svg{width:120px;height:120px}
+.lovebig.yes .lh svg{fill:var(--love);filter:drop-shadow(0 0 18px #ee93ad99);animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.lovebig.yes .lh svg{animation:none}}
+.lovebig .l1{font-family:'IM Fell English SC',Georgia,serif;font-size:34px;line-height:1.1;margin:10px 0 0}
+.lovebig.yes .l1{color:var(--love)}
+.lovebig .l2{margin:4px 0 0;font-size:18px}
+.lovebig .l3{font-family:'IM Fell English SC',Georgia,serif;font-size:42px;line-height:1.1;margin:2px 0 12px;color:var(--ink)}
+.lovebig .l4{font-size:15px;margin:10px 0 0;color:var(--mut)}
 </style>
 <style>
 /* VOICE   une veillée entre amis : jeu de société illustré, mystérieux mais lisible à la lueur d’un écran
@@ -170,16 +219,20 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .bar{padding-top:max(10px,env(safe-area-inset-top))}
 .scene{box-sizing:content-box;padding-top:env(safe-area-inset-top)}
 #app{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
-html{overscroll-behavior-y:none}
+
 </style>
 </head>
 <body>
 <header class="scene" aria-hidden="false">
   <svg id="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le village de Thiercelieux"></svg>
-  <div class="bar"><span class="ph" id="ph"></span><button class="pill" id="rl">Règles</button><button class="pill" id="vx" hidden></button><button class="pill" id="quit" hidden>Quitter</button></div>
+  <div class="bar"><span class="ph" id="ph"></span></div>
 </header>
 <main id="app"></main>
-<dialog id="rules" aria-labelledby="rlt"><div class="rh"><h2 id="rlt">Règles</h2><button class="pill" id="rlx">Fermer</button></div><div class="rb">
+<button class="fab" id="rl" aria-label="Règles" title="Règles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5Z"/><path d="M12 6v13.5"/></svg></button>
+<div class="fabs"><button class="fab" id="vx" hidden></button><button class="fab" id="quit" hidden aria-label="Quitter la partie" title="Quitter la partie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h8"/><path d="M11 12h10M17.5 8.5 21 12l-3.5 3.5"/></svg></button><button class="fab" id="hs" aria-label="Historique des parties" title="Historique des parties"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 3.5V8h4.5"/><path d="M12 7.5V12l3 2"/></svg></button></div>
+<dialog id="hist" class="sheet" aria-labelledby="hst"><div class="rh"><h2 id="hst">Historique</h2><button class="pill" id="hsx">Fermer</button></div><div class="rb" id="hsb"></div></dialog>
+
+<dialog id="rules" class="sheet" aria-labelledby="rlt"><div class="rh"><h2 id="rlt">Règles</h2><button class="pill" id="rlx">Fermer</button></div><div class="rb">
 <h3>Le but</h3>
 <p>Chaque nuit, les Loups-Garous dévorent un villageois. Chaque jour, le village vote pour éliminer un suspect. Le village gagne quand tous les loups sont morts ; les loups gagnent quand il ne reste plus qu’eux. Certains rôles jouent seuls et ont leur propre victoire, comme le Loup Blanc, le Joueur de flûte ou l’Ange, et deux amoureux de camps différents gagnent ensemble s’ils restent les deux derniers.</p>
 <h3>Avant de jouer</h3>
@@ -191,12 +244,12 @@ html{overscroll-behavior-y:none}
 <h3>La nuit, avec le narrateur vocal</h3>
 <ul><li>Le téléphone est posé au centre et tout le monde ferme les yeux.</li>
 <li>Le conteur appelle les rôles un par un. Seul le rôle appelé ouvre les yeux, prend le téléphone, fait son choix, le repose et se rendort.</li>
-<li>Après chaque choix, le conteur attend entre 0 et 10 secondes, au hasard, avant de dire « … se rendort » : le temps de reposer le téléphone, sans que la voix trahisse qui a joué.</li>
+<li>Après chaque choix, l’écran affiche « Repose le téléphone » pendant 3 à 15 secondes, au hasard, avant que le conteur dise « … se rendort ».</li>
 <li>Si les cartes des morts sont révélées, un rôle mort n’est plus appelé. Sinon, il est quand même appelé, pour que personne ne devine qui est encore en jeu.</li></ul>
 <h3>La nuit, en tour de table</h3>
-<p>Personne ne ferme les yeux. Le téléphone fait le tour de la table et chacun agit en secret.</p>
-<ol><li>Chaque fois que quelqu’un a voté, on attend <b>20 secondes</b>, pour réfléchir ou se mettre d’accord.</li>
-<li>Puis tout le monde se fait passer le téléphone et le garde <b>quelques secondes</b>, pour que les joueurs concernés puissent inscrire leurs votes.</li>
+<p>Personne ne ferme les yeux. Le téléphone fait le tour de la table en permanence, et chacun agit en secret quand il l’a en main.</p>
+<ol><li>Chacun garde le téléphone <b>quelques secondes</b>, puis le passe à son voisin.</li>
+<li>Les joueurs qui ont un rôle à jouer cette nuit-là font leur choix pendant ce temps.</li>
 <li>Ceux qui n’ont rien à faire répondent quand même à une question, comme « Qui te paraît le plus suspect ? ». Comme tout le monde garde le téléphone le même temps, personne ne peut deviner qui a un rôle.</li></ol>
 <p class="note">Ne regardez jamais l’écran de votre voisin, et rendez le téléphone sur l’écran « Passe le téléphone à… ».</p>
 <h3>Le jour</h3>
@@ -219,8 +272,8 @@ const rnd=a=>a[Math.random()*a.length|0];
 const CAMP={village:{n:'Village',cls:'vil'},loups:{n:'Loups-Garous',cls:'lg'},solo:{n:'Solitaire',cls:'solo'}};
 const R={
  villageois:{n:'Simple Villageois',c:'village',set:'base',w:1,d:'Aucun pouvoir. Ta parole et ton vote sont tes seules armes.'},
- loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,min:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
- voyante:{n:'Voyante',c:'village',set:'base',w:7,min:1,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
+ loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
+ voyante:{n:'Voyante',c:'village',set:'base',w:7,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
  sorciere:{n:'Sorcière',c:'village',set:'base',w:4,d:'Une potion de vie pour sauver la victime des loups, une potion de mort pour éliminer un joueur. Chacune ne sert qu’une fois.'},
  chasseur:{n:'Chasseur',c:'village',set:'base',w:3,d:'Quand tu meurs, tu emportes aussitôt un joueur de ton choix.'},
  cupidon:{n:'Cupidon',c:'village',set:'base',w:-2,d:'La première nuit, tu unis deux amoureux. Si l’un meurt, l’autre meurt de chagrin.'},
@@ -270,8 +323,6 @@ function validComp(n,c){
   if(n<NMIN||n>NMAX)return `Il faut entre ${NMIN} et ${NMAX} joueurs.`;
   const tot=cardsFor(n,c);let s=0;for(const k in c)s+=c[k];
   if(s!==tot)return 'Le nombre de cartes ne correspond pas au nombre de joueurs.';
-  if(!c.voyante)return 'La Voyante est indispensable.';
-  if(wolfCards(c)<1)return 'Il faut au moins un loup-garou.';
   if(wolfCards(c)*2>=n)return 'Il y a trop de loups : ils doivent être moins nombreux que les autres joueurs.';
   return '';
 }
@@ -315,12 +366,22 @@ async function actChien(x){const p=x.hs[0];const r=await UI.choose({kick:'Chien-
 async function actCupidon(x){const r=await UI.choose({kick:'Cupidon',title:'Désigne deux amoureux',text:'Tu peux te choisir toi-même.',list:opts(alive(),x.hs[0]),n:2,ok:'Unir ces deux joueurs'});
   r.forEach(id=>P(id).lover=true);G.lovers=r;log(`Cupidon unit ${P(r[0]).name} et ${P(r[1]).name}.`)}
 async function actAmoureux(x){const [a,b]=G.lovers.map(P),txt='Si l’un de vous meurt, l’autre meurt de chagrin. Si vous êtes de camps différents, vous gagnez ensemble en restant les deux derniers.';
-  if(x.mode==='vocal')return UI.info({kick:'Les amoureux',title:`${a.name} et ${b.name}`,text:'Vous êtes amoureux. '+txt,ok:'Terminé'});
-  const o=x.p===a?b:a;return UI.info({kick:'Cupidon t’a touché',title:`Tu es amoureux de ${o.name}`,text:txt,ok:'Terminé'})}
+  if(x.mode==='vocal'){
+    /* chacun regarde à son tour, comme pour la distribution : personne ne sait qui est amoureux */
+    await UI.info({kick:'Les amoureux',title:'Ouvrez tous les yeux',text:'Le téléphone passe de main en main. Chacun découvre en secret s’il est amoureux, puis le passe au suivant.',ok:'Commencer'});
+    for(const q of alive()){await UI.handoff(q,'Les amoureux');
+      if(q===a||q===b)await loveScreen(q===a?b:a,txt);else await noLoveScreen()}
+    return}
+  return loveScreen(x.p===a?b:a,txt)}
+/* écrans des amoureux : impossibles à confondre, même lus en une seconde */
+function loveScreen(o,txt){return UI.info({kick:'Cupidon t’a touché',title:'',html:`<div class="lovebig yes"><div class="lh">${ICON_HEART}</div><p class="l1">Tu es amoureux</p><p class="l2">de</p><p class="l3">${esc(o.name)}</p><p class="l4">${esc(txt)}</p></div>`,ok:'J’ai compris'})}
+function noLoveScreen(){return UI.info({kick:'Les amoureux',title:'',html:`<div class="lovebig no"><div class="lh">${ICON_NOHEART}</div><p class="l1">Tu n’es pas amoureux</p><p class="l4">Cupidon ne t’a pas choisi. Passe le téléphone au suivant.</p></div>`,ok:'J’ai compris'})}
+const ICON_HEART='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 8 46 20 30C30 17 45 20 50 33C55 20 70 17 80 30C92 46 80 66 50 88Z"/></svg>';
+const ICON_NOHEART='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 88C20 66 8 46 20 30C30 17 45 20 50 33C55 20 70 17 80 30C92 46 80 66 50 88Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><path d="M18 82L82 18" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>';
 async function actEnfant(x){const p=x.hs[0];const r=await UI.choose({kick:'Enfant sauvage',title:'Choisis ton modèle',text:'S’il meurt, tu deviendras loup-garou.',list:opts(alive().filter(q=>q!==p)),ok:'Choisir'});G.enfantModel=r[0];log(`L’Enfant sauvage choisit ${P(r[0]).name} comme modèle.`)}
 async function actFamille(x,k){return UI.info({kick:R[k].n,title:names(holders(k)),text:k==='soeurs'?'Vous êtes sœurs : vous pouvez vous faire confiance.':'Vous êtes frères : vous pouvez vous faire confiance.',ok:'Terminé'})}
 async function actVoyante(x){const p=x.hs[0];if(!powerOk(p))return lost('voyante');
-  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),ok:'Sonder'});const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
+  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),skip:'Ne rien faire',ok:'Sonder'});if(!r.length){log('La Voyante ne sonde personne.');return}const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
   return UI.info({kick:'Voyante',title:`${t.name} est…`,html:UI.card(t.role),ok:'Terminé'})}
 async function actRenard(x){const p=x.hs[0];if(!powerOk(p))return lost('renard');
   if(!G.renardOk)return UI.info({kick:'Renard',title:'Tu as perdu ton flair',text:'Tu ne peux plus rien flairer.',ok:'Terminé'});
@@ -392,9 +453,8 @@ async function night(){
     await UI.announce(G.night===1?'La nuit tombe sur Thiercelieux… Les volets se ferment, les lanternes s’éteignent une à une. Le village s’endort. Fermez tous les yeux.':'La nuit retombe sur Thiercelieux… Le village s’endort. Fermez les yeux.',G.night===1?'night1':'nightN');
     for(const st of STEPS){if(st.tour||!present(st)||!applies(st))continue;
       await UI.announce(st.wake,'wake_'+st.id);const hs=holdersFor(st);
-      if(hs.length)await st.act({mode:'vocal',hs});else await UI.wait(4500+Math.random()*4000);
-      /* le temps que le téléphone s'éloigne de celui qui a joué : aléatoire, pour que la voix ne le trahisse pas */
-      UI.dark('Repose le téléphone au centre et ferme les yeux.');await UI.wait(Math.random()*10000);
+      if(!hs.length)await UI.wait(4500+Math.random()*4000);else await st.act({mode:'vocal',hs});
+      UI.dark('Repose le téléphone au centre et ferme les yeux.');await UI.wait(3000+Math.random()*12000);
       await UI.announce(st.sleep,'sleep_'+st.id);await UI.wait(600)}
   }else{
     await UI.announce('La nuit tombe sur Thiercelieux… Le téléphone passe de main en main : chacun agit en secret.','nightTour');
@@ -550,11 +610,19 @@ const bufs={};
 /* Les phrases enregistrées passent par un seul lecteur <audio> débloqué au premier toucher :
    sur iPhone, Web Audio se tait avec le bouton silencieux et après une mise en veille, pas le lecteur audio. */
 const SILENT='data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
-let AEL=null,aelOk=false;
+/* Paul est joué par Web Audio : une fois débloqué par un toucher, il peut parler à tout moment, même après une longue
+   attente, sans nouveau toucher. Le lecteur <audio> ne sert que de secours. Avec Paul, la voix de l'iPhone n'est jamais utilisée. */
+let AEL=null,aelOk=false,AC=null;
+function getAC(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)try{AC=new C()}catch(e){AC=null}}return AC}
 function actx(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const x=getAC();if(x){if(x.state!=='running')try{x.resume().catch(()=>{})}catch(e){}
+    if(!x._unl){x._unl=1;try{const b=x.createBuffer(1,1,22050),s=x.createBufferSource();s.buffer=b;s.connect(x.destination);s.start(0)}catch(e){}}}
   if(!AEL){AEL=new Audio();AEL.setAttribute('playsinline','');AEL.preload='auto'}
-  if(!aelOk&&AEL.paused){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
+  if(!aelOk&&AEL.paused&&!curSrc){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
   return AEL}
+/* si l'iPhone a mis le son en pause (appel, verrouillage…), le prochain toucher le relance */
+const wakeAC=()=>{if(AC&&AC.state!=='running')actx()};
+document.addEventListener('touchend',wakeAC,true);document.addEventListener('click',wakeAC,true);
 const useIA=()=>cfg.engine==='tom'||cfg.engine==='pierre'||cfg.engine==='paul';
 /* voix de Paul K (ElevenLabs) : phrases + prénoms ; un prénom absent est lu par la voix du téléphone */
 const PAUL=new Set(["ancien_pouvoirs", "aube_personne", "carte_ancien", "carte_ange", "carte_bouc", "carte_cachee", "carte_chasseur", "carte_chevalier", "carte_chien_loup_meute", "carte_chien_loup_village", "carte_corbeau", "carte_cupidon", "carte_enfant", "carte_enfant_loup", "carte_flute", "carte_freres", "carte_gml", "carte_idiot", "carte_juge", "carte_loup", "carte_loup_blanc", "carte_montreur", "carte_petite_fille", "carte_renard", "carte_salvateur", "carte_servante", "carte_soeurs", "carte_sorciere", "carte_villageois", "carte_voleur", "carte_voyante", "corbeau_a", "corbeau_b", "debat", "dodo_amoureux", "dodo_charmes", "dodo_chien_loup", "dodo_corbeau", "dodo_cupidon", "dodo_enfant", "dodo_flute", "dodo_freres", "dodo_gml", "dodo_loup_blanc", "dodo_loups", "dodo_renard", "dodo_salvateur", "dodo_soeurs", "dodo_sorciere", "dodo_voleur", "dodo_voyante", "egalite_personne", "fin_amoureux", "fin_ange", "fin_flute", "fin_loup_blanc", "fin_loups", "fin_personne", "fin_village", "idiot_a", "idiot_b", "jour_tour", "jour_vocal", "juge", "maire", "maire_successeur", "mort_bouc", "mort_chagrin_a", "mort_chagrin_b", "mort_chasseur", "mort_loup_blanc", "mort_loups", "mort_rouille", "mort_sorciere", "mort_vote", "nuit_premiere", "nuit_suivante", "nuit_tour", "ours_calme", "ours_grogne", "prenom_adrien", "prenom_agathe", "prenom_agnes", "prenom_alexandre", "prenom_alexis", "prenom_alice", "prenom_amin", "prenom_anne_laure", "prenom_antoine", "prenom_arthur", "prenom_baptiste", "prenom_camille", "prenom_carole", "prenom_cecile", "prenom_eleonore", "prenom_etienne", "prenom_eugenie", "prenom_francois", "prenom_garance", "prenom_gautier", "prenom_gregoire", "prenom_isabelle", "prenom_jean", "prenom_jean_pierre", "prenom_jules", "prenom_julie", "prenom_lenael", "prenom_leopaul", "prenom_louis", "prenom_lucas", "prenom_lucie", "prenom_mael", "prenom_manon", "prenom_marc", "prenom_marie", "prenom_marie_astrid", "prenom_mathilde", "prenom_milho", "prenom_nathan", "prenom_noa", "prenom_paul", "prenom_phoebe", "prenom_pierre", "prenom_raphael", "prenom_simon", "prenom_thomas", "prenom_tom", "prenom_tristan", "prenom_yann", "prenom_zoe", "reveil_amoureux", "reveil_charmes", "reveil_chien_loup", "reveil_corbeau", "reveil_cupidon", "reveil_enfant", "reveil_flute", "reveil_freres", "reveil_gml", "reveil_loup_blanc", "reveil_loups", "reveil_renard", "reveil_salvateur", "reveil_soeurs", "reveil_sorciere", "reveil_voleur", "reveil_voyante", "servante_a", "servante_b", "temps", "test", "vote_personne"]);
@@ -562,32 +630,41 @@ const PAULK={night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour'
 function paulFile(k){if(PAULK[k])return PAULK[k];let m;if((m=/^(wake|sleep)_(.+)$/.exec(k)))return (m[1]==='wake'?'reveil_':'dodo_')+(m[2]==='chien'?'chien_loup':m[2]);if((m=/^death_(.+)$/.exec(k)))return 'mort_'+m[1];if((m=/^role_(.+)$/.exec(k)))return 'carte_'+m[1];if((m=/^win_(.+)$/.exec(k)))return 'fin_'+m[1];return null}
 const nameSlug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_+|_+$/g,'');
 const paulName=n=>{const f='prenom_'+nameSlug(n);return PAUL.has(f)?f:null};
-function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'})));bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
-async function playClip(k,t){const url=await loadClip(k);if(t!==sqTok)return;const a=actx();curSrc=a;
-  await new Promise((res,rej)=>{let done=0,to=0;const end=e=>{if(done)return;done=1;clearTimeout(to);a.onended=a.onerror=a.onloadedmetadata=null;e?rej(e):res()};
+function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>{const bl=b.type?b:new Blob([b],{type:'audio/mpeg'});return{blob:bl,url:URL.createObjectURL(bl)}});bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
+const decodeClip=c=>c.blob.arrayBuffer().then(ab=>new Promise((res,rej)=>{try{const p=AC.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)}catch(e){rej(e)}}));
+async function playClip(k,t){const c=await loadClip(k);if(t!==sqTok)return;
+  const x=AC;
+  if(x){if(x.state!=='running'){try{x.resume().catch(()=>{})}catch(e){}for(let i=0;i<10&&x.state!=='running';i++)await nap(60)}
+    if(x.state==='running'){let buf=null;try{buf=await decodeClip(c)}catch(e){}if(t!==sqTok)return;
+      if(buf){const s=x.createBufferSource(),g=x.createGain();g.gain.value=1.15;s.buffer=buf;s.connect(g);g.connect(x.destination);
+        await new Promise(res=>{let d=0;const f=()=>{if(d)return;d=1;clearTimeout(to);if(curSrc===h)curSrc=null;res()};
+          const h={stop(){try{s.stop()}catch(e){}f()}};curSrc=h;s.onended=f;const to=setTimeout(f,buf.duration*1000+1200);s.start()});return}}}
+  /* secours : lecteur <audio> */
+  const a=actx();
+  await new Promise((res,rej)=>{let done=0,to=0;const end=e=>{if(done)return;done=1;clearTimeout(to);if(curSrc===h)curSrc=null;a.onended=a.onerror=a.onloadedmetadata=null;e?rej(e):res()};
+    const h={stop(){try{a.pause()}catch(e){}end()}};curSrc=h;
     a.onended=()=>end();a.onerror=()=>end(new Error('audio'));
     a.onloadedmetadata=()=>{if(isFinite(a.duration)){clearTimeout(to);to=setTimeout(()=>end(),a.duration*1000+1500)}};
-    to=setTimeout(()=>end(),20000);a.src=url;a.currentTime=0;
-    const p=a.play();if(p)p.then(()=>{aelOk=true}).catch(e=>end(e))});
-  if(curSrc===a)curSrc=null}
+    to=setTimeout(()=>end(),20000);a.src=c.url;a.currentTime=0;
+    const p=a.play();if(p)p.then(()=>{aelOk=true}).catch(e=>end(e))})}
 function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();keys=keys?[].concat(keys):[];
   if(cfg.engine==='paul'){const parts=[];
     for(const it of keys){let f=null;
       if(typeof it==='string')f=paulFile(it);
-      else if(it.n!=null){f=paulName(it.n);if(!f){parts.push({t:it.n});continue}}
+      else if(it.n!=null)f=paulName(it.n);
       else f=it.p||(it.k&&paulFile(it.k));
-      if(!f||!PAUL.has(f))return speak(text,force);parts.push({f})}
-    if(!parts.length)return speak(text,force);
-    return enqueue(async t=>{amb.duck(true);try{for(const x of parts){if(t!==sqTok)break;if(x.f)await playClip(x.f,t);else await ttsRun(x.t,t);await nap(140)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
+      if(f&&PAUL.has(f))parts.push(f)}
+    if(!parts.length)return Promise.resolve();
+    return enqueue(async t=>{amb.duck(true);for(const f of parts){if(t!==sqTok)break;try{await playClip(f,t)}catch(e){}await nap(140)}amb.duck(false)})}
   keys=keys.map(it=>typeof it==='string'?it:it.k).filter(Boolean);
   if(!useIA()||!keys.length||!keys.every(k=>CLIPS.has(k)))return speak(text,force);
   return enqueue(async t=>{amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t);await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
 function preload(){if(!useIA())return;let i=0;const ks=cfg.engine==='paul'?[...PAUL].filter(f=>!f.startsWith('prenom_')).concat(G?G.players.map(p=>paulName(p.name)).filter(Boolean):[]):[...CLIPS];const next=()=>{if(i<ks.length&&G)loadClip(ks[i++]).catch(()=>{}).finally(next)};next();next()}
-function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{if(curSrc){curSrc.pause();curSrc.dispatchEvent(new Event('ended'))}}catch(e){}curSrc=null;amb.duck(false)}
+function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{curSrc&&curSrc.stop()}catch(e){}curSrc=null;amb.duck(false)}
 const unlockAudio=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
 /* ---- ambiance : vent et grillons, générés dans le navigateur ---- */
 const amb={ctx:null,g:null,ck:null,night:true,ducked:false,
-  start(){if(!cfg.amb||this.ctx)return;try{const x=this.ctx=actx();if(!x)return;
+  start(){if(!cfg.amb||this.ctx)return;try{const x=this.ctx=getAC();if(!x)return;
     const len=x.sampleRate*6,b=x.createBuffer(1,len,x.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
     const s=x.createBufferSource();s.buffer=b;s.loop=true;const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
     const o=x.createOscillator();o.frequency.value=.07;const og=x.createGain();og.gain.value=260;o.connect(og);og.connect(f.frequency);
@@ -604,7 +681,7 @@ document.addEventListener('visibilitychange',()=>{if(G&&document.visibilityState
 
 /* ---- écrans communs ---- */
 function screen(h){app.innerHTML=`<div class="game">${h}</div>`;window.scrollTo(0,0)}
-const head=o=>`<div class="hd">${o.kick?`<p class="kick">${esc(o.kick)}</p>`:''}<h2>${esc(o.title||'')}</h2>${o.text?`<p>${esc(o.text)}</p>`:''}</div>`;
+const head=o=>`<div class="hd">${o.kick?`<p class="kick">${esc(o.kick)}</p>`:''}${o.title?`<h2>${esc(o.title)}</h2>`:''}${o.text?`<p>${esc(o.text)}</p>`:''}</div>`;
 const moonIc='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" class="orb"/><circle cx="24" cy="26" r="4" fill="#00000018"/><circle cx="38" cy="38" r="6" fill="#00000014"/></svg>';
 const narr=(t,btn)=>`<div class="narr"><div>${moonIc}<p>${esc(t)}</p>${btn?'<button class="btn" id="nx">C’est annoncé</button>':''}</div></div>`;
 const ICON={
@@ -707,7 +784,7 @@ const UI={
     $('#go').onclick=()=>res(top.length===1?{kind:'elim',id:top[0].id,judge:jg()}:{kind:'tie',ids:top.map(p=>p.id),judge:jg()});
     $('#no').onclick=()=>res({kind:'none',judge:jg()});
     $('#rz').onclick=()=>{a.forEach(p=>c[p.id]=p.id===cb?2:0);upd()};upd()})},
-  end(o){const w=WIN[o.w];UI.phase(o.w==='loups'||o.w==='loup_blanc'?'night':'day','Fin de partie');voice('win_'+o.w,w.t+'.');
+  end(o){const w=WIN[o.w];histAdd(o);UI.phase(o.w==='loups'||o.w==='loup_blanc'?'night':'day','Fin de partie');voice('win_'+o.w,w.t+'.');
     const top=(m)=>Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([id,n])=>`${P(+id).name} (${n})`).join(', ');
     const ps=[...G.players].sort((x,y)=>y.alive-x.alive);
     screen(`<div class="win ${w.c}"><p class="kick">Fin de partie après ${G.night} nuit${G.night>1?'s':''}</p><h2>${esc(w.t)}</h2><p>${esc(w.d)}</p></div>
@@ -724,17 +801,32 @@ function startGame(){
   const dup=nm.find((x,i)=>nm.findIndex(y=>y.toLowerCase()===x.toLowerCase())!==i);
   if(err||dup){const e=$('#err');if(e)e.textContent=err||`Deux joueurs s’appellent « ${dup} ».`;return}
   tok++;G=deal();G.token=tok;document.body.classList.add('ingame');$('#quit').hidden=false;$('#vx').hidden=false;voiceBtn();
-  actx();unlockAudio();amb.start();keepAwake();preload();
+  actx();if(cfg.engine!=='paul')unlockAudio();amb.start();keepAwake();preload();
   runGame().catch(e=>{console.error(e);screen(`${head({title:'Oups, la partie a planté',text:String(e&&e.message||e)})}<div class="acts"><button class="btn" id="bk">Retour aux réglages</button></div>`);$('#bk').onclick=quit});
 }
 function quit(){tok++;G=null;hush();amb.stop();try{wakeLock?.release()}catch(e){}setup()}
+/* historique des parties */
+const HKEY='lgt-hist-v1';
+const histGet=()=>{try{return JSON.parse(localStorage.getItem(HKEY)||'[]')}catch(e){return[]}};
+function histAdd(o){try{const h=histGet();h.unshift({at:Date.now(),w:o.w,nights:G.night,mode:cfg.mode,night:cfg.night,
+  players:G.players.map(p=>({n:p.name,r:p.role,a:p.alive})),log:G.log.slice(0,200)});localStorage.setItem(HKEY,JSON.stringify(h.slice(0,40)))}catch(e){}}
+function histShow(){const h=histGet(),b=$('#hsb');
+  const fmt=t=>new Date(t).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  b.innerHTML=h.length?h.map(g=>`<details class="hg"><summary><div class="hw">${esc((WIN[g.w]||{t:g.w}).t)}</div><div class="hd">${esc(fmt(g.at))} · ${g.players.length} joueurs · ${g.nights} nuit${g.nights>1?'s':''} · ${g.mode==='special'?'Spéciale':'Classique'}</div></summary>
+    <ul>${g.players.map(p=>`<li class="${p.a?'':'dead'}"><span>${esc(p.n)}</span><span class="${(CAMP[(R[p.r]||{}).c]||{}).cls||''}">${esc((R[p.r]||{n:p.r}).n)}${p.a?'':' · mort'}</span></li>`).join('')}</ul>
+    ${g.log&&g.log.length?`<details><summary class="hd">Le récit de la partie</summary><ol>${g.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}</details>`).join('')+'<button class="btn sec" id="hsc" style="margin-top:14px">Effacer l’historique</button>'
+    :'<p class="hempty">Aucune partie terminée pour l’instant.</p>';
+  const c=$('#hsc');if(c)c.onclick=()=>{if(c.dataset.c){localStorage.removeItem(HKEY);histShow()}else{c.dataset.c=1;c.textContent='Toucher encore pour tout effacer'}}}
+const openSheet=d=>{if(d.showModal)d.showModal();else d.setAttribute('open','')},closeSheet=d=>{if(d.close)d.close();else d.removeAttribute('open')};
+$('#hs').onclick=()=>{histShow();openSheet($('#hist'))};$('#hsx').onclick=()=>closeSheet($('#hist'));
+$('#hist').addEventListener('click',e=>{if(e.target.id==='hist')closeSheet($('#hist'))});
 /* règles */
 $('#rl').onclick=()=>{const d=$('#rules');if(d.showModal)d.showModal();else d.setAttribute('open','')};
 $('#rlx').onclick=()=>{const d=$('#rules');if(d.close)d.close();else d.removeAttribute('open')};
 $('#rules').addEventListener('click',e=>{if(e.target.id==='rules')$('#rlx').click()});
-const voiceBtn=()=>{$('#vx').textContent=cfg.voice?'Voix : oui':'Voix : non'};
+const voiceBtn=()=>{const b=$('#vx');b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4Z"/>${cfg.voice?'<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>':'<path d="M16 9.5l5 5M21 9.5l-5 5"/>'}</svg>`;b.setAttribute('aria-label',cfg.voice?'Couper la voix':'Activer la voix');b.title=b.getAttribute('aria-label')};
 $('#vx').onclick=()=>{cfg.voice=!cfg.voice;save();voiceBtn();if(!cfg.voice)hush()};
-$('#quit').onclick=()=>{const b=$('#quit');if(b.dataset.c){delete b.dataset.c;b.textContent='Quitter';quit()}else{b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.c;b.textContent='Quitter'},3000)}};
+$('#quit').onclick=()=>{const b=$('#quit');if(b.classList.contains('arm')){b.classList.remove('arm');quit()}else{b.classList.add('arm');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('arm'),3000)}};
 
 /* ---- réglages ---- */
 function ensureCounts(){const c=cfg.counts;if(!c||validComp(cfg.n,c)||Object.keys(c).some(k=>!R[k]||(cfg.mode==='base'&&R[k].set!=='base'&&c[k])))cfg.counts=preset(cfg.n,cfg.mode)}
@@ -743,9 +835,9 @@ function setCount(k,d){const c={...cfg.counts},st=R[k].g||1,v=(c[k]||0)+d*st;
   const vil=cardsFor(cfg.n,c)-o;if(vil<0)return;c.villageois=vil;cfg.counts=c;save();renderComp()}
 function renderComp(){const c=cfg.counts,n=cfg.n,s=score(c),b=balance(s),pos=50+Math.max(-20,Math.min(20,s))*2.5,w=wolfCards(c);
   const ids=Object.keys(R).filter(k=>cfg.mode==='special'||R[k].set==='base');
-  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls,ess=k==='voyante'||k==='loup';
+  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls;
     const ctl=k==='villageois'?`<div class="stp"><output aria-label="Villageois, calculé automatiquement">${v}</output></div>`:`<div class="stp"><button data-k="${k}" data-d="-1" ${v-st<(R[k].min||0)?'disabled':''} aria-label="Retirer ${esc(R[k].n)}">−</button><output>${v}</output><button data-k="${k}" data-d="1" ${v+st>maxOf(k,n)||!free?'disabled':''} aria-label="Ajouter ${esc(R[k].n)}">+</button></div>`;
-    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${ess?'<span class="tag">indispensable</span>':''}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
+    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
   $('#comp').innerHTML=`<div class="row"><h3>Composition</h3><button class="lnk" id="rs">Composition conseillée</button></div>
     <div class="bal">${esc(b.t)}</div><p class="hint">${esc(b.d)}</p><div class="meter" role="img" aria-label="Équilibre : ${esc(b.t)}"><i style="left:${pos}%"></i></div><div class="mlab"><span>Avantage loups</span><span>Avantage village</span></div>
     <p class="cnt">${cardsFor(n,c)} cartes pour ${n} joueurs${c.voleur?', dont 2 au centre pour le Voleur':''} · ${w} carte${w>1?'s':''} de loup</p>
@@ -777,7 +869,7 @@ function setup(){
       <label class="tg"><span>Élire un Maire le premier jour</span><input type="checkbox" id="mr"></label>
       <label class="tg"><span>Révéler le rôle des morts</span><input type="checkbox" id="rv"></label>
       <div class="row" style="min-height:52px"><span>Durée du débat</span><div class="stp"><button id="dm" aria-label="30 secondes de moins">−</button><output id="dv" style="min-width:3.2em"></output><button id="dp" aria-label="30 secondes de plus">+</button></div></div></section>
-  </div><div class="stick"><section class="panel" id="comp"></section><p class="err" id="err" role="alert"></p><button class="btn big" id="go">Distribuer les cartes</button></div></div>`;
+  </div><div class="stick"><section class="panel" id="comp"></section><p class="err" id="err" role="alert"></p><button class="btn big fly" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="9" height="13" rx="1.5" transform="rotate(-12 8 12.5)"/><rect x="10" y="4.5" width="9" height="13" rx="1.5" transform="rotate(10 14.5 11)"/></svg>Distribuer les cartes</button></div></div><div class="setup-pad"></div>`;
   const seg=(id,key,hint,txt)=>{const el=$('#'+id);const paint=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg[key]));$('#'+hint).textContent=txt[cfg[key]]};
     el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(cfg[key]===b.dataset.v)return;cfg[key]=b.dataset.v;if(key==='mode')cfg.counts=preset(cfg.n,cfg.mode);save();paint();renderComp()});paint()};
   seg('ed','mode','edh',{base:'Les huit cartes de la boîte de base : Villageois, Loups-Garous, Voyante, Sorcière, Chasseur, Cupidon, Petite Fille et Voleur.',special:'Ajoute les personnages des extensions Nouvelle Lune et Personnages : Salvateur, Ancien, Loup Blanc, Joueur de flûte, Renard et bien d’autres.'});
