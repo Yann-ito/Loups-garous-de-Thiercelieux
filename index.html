@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="fr" data-phase="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Loups-Garous de Thiercelieux</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Loups-Garous">
+<meta name="theme-color" content="#0e1719">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+@font-face{font-family:'IM Fell English SC';src:url(fonts/im-fell-english-sc-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'IM Fell English';font-style:italic;src:url(fonts/im-fell-english-latin-400-italic.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Alegreya Sans';font-weight:400;src:url(fonts/alegreya-sans-latin-400-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Alegreya Sans';font-weight:500;src:url(fonts/alegreya-sans-latin-500-normal.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Alegreya Sans';font-weight:700;src:url(fonts/alegreya-sans-latin-700-normal.woff2) format('woff2');font-display:swap}
+</style>
+<style>
+/* VOICE   une veillée entre amis : jeu de société illustré, mystérieux mais lisible à la lueur d’un écran
+   IDEA    les cartes gravées du jeu de Thiercelieux, posées sur la table d’un village endormi
+   PICTURE le village sous la pleine lune, qui passe au jour pendant les débats et le vote
+   COLOUR  nuit de sapin #0e1719, clair de lune #e9ead8, sang #d8403a, village #7fb7c9, solitaires #c79be0
+   TYPE    IM Fell English SC pour les titres et les cartes, Alegreya Sans pour le texte
+   LAYOUT  bandeau-scène en haut puis une colonne de jeu ; réglages sur deux colonnes au-delà de 900px */
+:root{color-scheme:dark;--bg:#0e1719;--sf:#15232a;--sf2:#1c2e35;--ln:#2a4047;--ink:#eef0e6;--mut:#a9bab5;--moon:#e9ead8;--red:#d8403a;--vil:#7fb7c9;--solo:#c79be0;--love:#ee93ad;--sky1:#07111a;--sky2:#1b3338;--orb:#eceddc;--star:1;--hill:#132629;--pine:#0a1718;--house:#172a2d;--roof:#0e1b1e;--win:#f2c96b;--ground:#081113}
+:root[data-phase=day]{--sky1:#6f98a3;--sky2:#e6dbbd;--orb:#fbe7ad;--star:0;--hill:#5a7b70;--pine:#2b453e;--house:#7b6653;--roof:#4b3a31;--win:#2f2824;--ground:#30413a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.5 'Alegreya Sans',system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.scene{position:relative;height:clamp(150px,24vw,230px);overflow:hidden;background:var(--sky1)}
+body.ingame .scene{height:112px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.scene .orb,.scene .hill,.scene .pine,.scene .house,.scene .roof,.scene .win,.scene .gr,.scene stop{transition:fill 1.4s ease,stop-color 1.4s ease}
+.orb{fill:var(--orb)}.halo{fill:var(--orb);opacity:.09}.hill{fill:var(--hill)}.pine{fill:var(--pine)}.house{fill:var(--house)}.roof{fill:var(--roof)}.win{fill:var(--win)}.gr{fill:var(--ground)}.st{fill:var(--orb);opacity:var(--star);transition:opacity 1.4s}
+#orbg{transition:transform 1.8s cubic-bezier(.5,0,.3,1)}
+:root[data-phase=day] #orbg{transform:translate(-400px,26px)}
+.bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px max(16px,4vw)}
+.ph{font-family:'IM Fell English SC',Georgia,serif;font-size:24px;color:var(--moon);text-shadow:0 1px 10px #000a;margin-right:auto}
+:root[data-phase=day] .ph{color:#1b1a16;text-shadow:0 1px 8px #fff8}
+.pill{min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid #ffffff38;background:#0b1416cc;color:var(--ink);font:600 15px 'Alegreya Sans',sans-serif;cursor:pointer}
+#app{max-width:1120px;margin:0 auto;padding:22px max(16px,4vw) 56px}
+.game{max-width:560px;margin:0 auto}
+h1,h2,h3,h4{font-family:'IM Fell English SC',Georgia,serif;font-weight:400;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,50px);margin-bottom:10px}
+h2{font-size:clamp(28px,7vw,38px);margin-bottom:8px}
+h3{font-size:24px}
+h4{font-size:20px;margin:18px 0 2px}
+p{margin:0 0 10px}
+.lead{font-size:18px;color:var(--mut);max-width:46ch;margin-bottom:18px}
+.kick{color:var(--mut);font-size:15px;margin:0 0 4px}
+.hint{color:var(--mut);font-size:15px;margin:8px 0 0}
+.hd p:last-child{color:var(--mut)}
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:18px;margin-bottom:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.setup{display:grid;gap:4px}
+@media(min-width:900px){.setup{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}.stick{position:sticky;top:14px}}
+.stp{display:inline-flex;align-items:center;gap:6px;flex:none}
+.stp button{width:44px;height:44px;border-radius:12px;border:1px solid var(--ln);background:var(--sf2);color:var(--ink);font:600 22px/1 'Alegreya Sans',sans-serif;cursor:pointer}
+.stp button:disabled{opacity:.3;cursor:default}
+.stp output{min-width:2.4em;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--bg);padding:5px;border-radius:14px;border:1px solid var(--ln);margin-top:12px}
+.seg button{min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--mut);font:700 16px 'Alegreya Sans',sans-serif;cursor:pointer}
+.seg button.on{background:var(--moon);color:#10191b}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.nm{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--ln);border-radius:12px;padding-left:12px}
+.nm span{color:var(--mut);font-variant-numeric:tabular-nums;font-size:14px;width:1.5em}
+.nm input{flex:1;height:46px;border:0;background:transparent;color:var(--ink);font:16px 'Alegreya Sans',sans-serif;padding-right:10px;outline:none;width:100%}
+.nm:focus-within{border-color:var(--vil)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;cursor:pointer}
+.tg input[type=checkbox]{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:var(--ln);position:relative;flex:none;cursor:pointer;margin:0}
+.tg input[type=checkbox]::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:transform .2s}
+.tg input:checked{background:var(--vil)}
+.tg input:checked::after{transform:translateX(22px)}
+input[type=range]{accent-color:var(--vil);height:32px}
+.rr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:12px;row-gap:2px;align-items:center;padding:11px 0;border-top:1px solid var(--ln)}
+.rr .mc{grid-row:1/3;align-self:start}.rr .rn{grid-column:2}.rr .stp{grid-column:3;grid-row:1}.rr .rd{grid-column:2/4}
+.rr.off .rn,.rr.off .rd,.rr.off .mc{opacity:.55}
+@media(max-width:600px){.panel{padding:16px 14px}}
+.mc{width:44px;height:58px;border-radius:7px;border:1.5px solid currentColor;display:grid;place-items:center;background:var(--sf2)}
+.mc svg{width:34px;height:34px}
+.ic{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.ic .f{fill:currentColor;stroke:none}
+.ic .b{fill:var(--sf2);stroke:none}
+.fld{display:grid;gap:6px;margin:6px 0 10px}
+.fld select{height:48px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:16px 'Alegreya Sans',sans-serif;padding:0 12px;width:100%}
+.sl{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.2em;align-items:center;gap:10px;min-height:48px}
+.sl input{width:100%}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut);font-size:15px;white-space:nowrap}
+.tips{font-size:15px;color:var(--mut)}
+.tips li{margin:6px 0}
+.tips b{color:var(--ink)}
+.vil{color:var(--vil)}.lg{color:var(--red)}.solo{color:var(--solo)}.love{color:var(--love)}
+.rn{font-weight:700;color:var(--ink)}
+.rd{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.tag{display:inline-block;font-size:13px;font-weight:500;padding:1px 8px;border-radius:99px;border:1px solid var(--ln);color:var(--mut);margin-left:6px;vertical-align:2px;white-space:nowrap}
+.bal{font-family:'IM Fell English SC',serif;font-size:26px;margin-top:10px}
+.meter{position:relative;height:12px;border-radius:6px;margin:14px 0 6px;background:linear-gradient(90deg,var(--red) 0,#3b4446 37.5%,#4c5a5c 37.5%,#4c5a5c 62.5%,#3b4446 62.5%,var(--vil) 100%)}
+.meter i{position:absolute;top:-7px;width:6px;height:26px;border-radius:3px;background:var(--moon);transform:translateX(-50%);box-shadow:0 0 0 3px var(--sf);transition:left .4s}
+.mlab{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.cnt{font-weight:700;margin:14px 0 0}
+.lnk{background:none;border:0;color:var(--vil);font:700 15px 'Alegreya Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--moon);color:#10191b;font:700 17px/1.2 'Alegreya Sans',sans-serif;padding:12px 18px;cursor:pointer;text-align:center}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.btn.red{background:var(--red);color:#fff}
+.btn.big{min-height:60px;font-size:19px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--vil);outline-offset:2px}
+.acts{display:grid;gap:10px;margin-top:18px}
+.err{color:#ff8f86;font-weight:700;min-height:1.5em;margin:6px 0}
+.plist{display:grid;gap:8px;margin-top:16px}
+.pi{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);font:600 18px 'Alegreya Sans',sans-serif;text-align:left;cursor:pointer}
+.pi span{display:flex;flex-direction:column}
+.pi small{color:var(--mut);font-weight:400;font-size:14px}
+.pi::after{content:'';width:18px;height:18px;border-radius:50%;border:2px solid var(--ln);flex:none}
+.pi.on{border-color:var(--moon);background:var(--sf2)}
+.pi.on::after{background:var(--moon);border-color:var(--moon)}
+.pi:disabled{opacity:.4}
+.rc{max-width:330px;margin:18px auto 6px;border-radius:20px;padding:16px 18px 18px;background:linear-gradient(180deg,var(--sf2),var(--sf));border:2px solid currentColor;text-align:center;box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--ln)}
+.rc-top{font-size:14px;font-weight:700}
+.rc svg{display:block;width:150px;height:150px;margin:6px auto}
+.rc-name{font-family:'IM Fell English SC',serif;font-size:34px;line-height:1.05;color:var(--ink);margin-bottom:8px}
+.rc-d{color:var(--ink);font-size:16px;margin:0}
+.rc ul{list-style:none;padding:12px 0 0;margin:12px 0 0;border-top:1px solid var(--ln);text-align:left;color:var(--ink);font-size:15px}
+.rc li{margin:4px 0}
+.hand{text-align:center;padding:5vh 0 2vh}
+.who{font-family:'IM Fell English SC',serif;font-size:clamp(44px,12vw,68px);line-height:1;margin:8px 0 14px;overflow-wrap:anywhere}
+.narr{min-height:46vh;display:grid;place-items:center;text-align:center}
+.narr p{font-family:'IM Fell English',Georgia,serif;font-style:italic;font-size:clamp(22px,6vw,28px);line-height:1.3;color:var(--mut);max-width:26ch;margin:18px auto}
+.narr svg{width:64px;height:64px;opacity:.8}
+.ring{position:relative;width:min(240px,66vw);aspect-ratio:1;margin:10px auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .bg{stroke:var(--ln)}.ring .fg{stroke:var(--moon);transition:stroke-dashoffset .3s linear,stroke .3s}
+.ring.warn .fg{stroke:#e2b65e}.ring.over .fg{stroke:var(--red)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;font-family:'IM Fell English SC',serif;font-size:clamp(44px,13vw,58px);font-variant-numeric:tabular-nums}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--ln)}
+.vr:first-child{border-top:0}
+.vr b{font-weight:700}
+.sum{font-family:'IM Fell English SC',serif;font-size:24px;text-align:center;margin:16px 0 0}
+.who-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:6px 12px;border-radius:99px;background:var(--sf2);border:1px solid var(--ln);font-size:15px}
+.chip.dead{text-decoration:line-through;color:var(--mut);background:transparent}
+.win{text-align:center;padding:26px 18px;border-radius:20px;border:2px solid currentColor;background:var(--sf);margin-bottom:16px}
+.win h2{color:var(--ink);font-size:clamp(32px,8vw,44px)}
+.win p{color:var(--ink);margin:0}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--ln)}
+.res small{grid-column:1/-1;color:var(--mut);font-size:14px}
+.res.dead b{color:var(--mut)}
+details{margin-top:14px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.logl{font-size:15px;color:var(--mut);padding-left:18px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* App installée : la page passe sous l'heure et la barre d'accueil */
+.bar{padding-top:max(10px,env(safe-area-inset-top))}
+.scene{box-sizing:content-box;padding-top:env(safe-area-inset-top)}
+#app{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+html{overscroll-behavior-y:none}
+</style>
+</head>
+<body>
+<header class="scene" aria-hidden="false">
+  <svg id="sky" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Le village de Thiercelieux"></svg>
+  <div class="bar"><span class="ph" id="ph"></span><button class="pill" id="vx" hidden></button><button class="pill" id="quit" hidden>Quitter</button></div>
+</header>
+<main id="app"></main>
+<script>
+{
+/*@engine*/
+const STOP={stop:true};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.random()*a.length|0];
+const CAMP={village:{n:'Village',cls:'vil'},loups:{n:'Loups-Garous',cls:'lg'},solo:{n:'Solitaire',cls:'solo'}};
+const R={
+ villageois:{n:'Simple Villageois',c:'village',set:'base',w:1,d:'Aucun pouvoir. Ta parole et ton vote sont tes seules armes.'},
+ loup:{n:'Loup-Garou',c:'loups',set:'base',w:-6,wolf:1,min:1,d:'Chaque nuit, la meute dévore un villageois. Le jour, tu te caches parmi eux.'},
+ voyante:{n:'Voyante',c:'village',set:'base',w:7,min:1,d:'Chaque nuit, tu découvres le vrai rôle d’un joueur.'},
+ sorciere:{n:'Sorcière',c:'village',set:'base',w:4,d:'Une potion de vie pour sauver la victime des loups, une potion de mort pour éliminer un joueur. Chacune ne sert qu’une fois.'},
+ chasseur:{n:'Chasseur',c:'village',set:'base',w:3,d:'Quand tu meurs, tu emportes aussitôt un joueur de ton choix.'},
+ cupidon:{n:'Cupidon',c:'village',set:'base',w:-2,d:'La première nuit, tu unis deux amoureux. Si l’un meurt, l’autre meurt de chagrin.'},
+ petite_fille:{n:'Petite Fille',c:'village',set:'base',w:2,d:'Pendant le tour des loups, tu peux les espionner, au risque d’être repérée.'},
+ voleur:{n:'Voleur',c:'village',set:'base',w:-1,d:'La première nuit, tu peux échanger ta carte contre l’une des deux cartes laissées au centre.'},
+ salvateur:{n:'Salvateur',c:'village',set:'special',w:3,d:'Chaque nuit, tu protèges un joueur des loups. Jamais le même deux nuits de suite.'},
+ ancien:{n:'Ancien',c:'village',set:'special',w:3,d:'Tu survis à la première attaque des loups. Si le village te tue, tous les villageois perdent leurs pouvoirs.'},
+ idiot:{n:'Idiot du village',c:'village',set:'special',w:2,d:'Si le village vote contre toi, tu es épargné, mais tu ne votes plus.'},
+ bouc:{n:'Bouc émissaire',c:'village',set:'special',w:1,d:'En cas d’égalité au vote, c’est toi qui es éliminé. Tu choisis alors qui pourra voter le lendemain.'},
+ renard:{n:'Renard',c:'village',set:'special',w:2,d:'Chaque nuit, tu flaires un joueur et ses deux voisins : y a-t-il un loup parmi eux ? Si non, tu perds ton flair.'},
+ montreur:{n:'Montreur d’ours',c:'village',set:'special',w:2,d:'Chaque matin, ton ours grogne si l’un de tes deux voisins est un loup-garou.'},
+ chevalier:{n:'Chevalier à l’épée rouillée',c:'village',set:'special',w:3,d:'Si les loups te dévorent, le premier loup à ta gauche meurt du tétanos la nuit suivante.'},
+ servante:{n:'Servante dévouée',c:'village',set:'special',w:1,d:'Quand le village élimine un joueur, tu peux te révéler et prendre secrètement son rôle.'},
+ corbeau:{n:'Corbeau',c:'village',set:'special',w:2,d:'Chaque nuit, tu peux désigner un joueur qui aura deux voix contre lui au prochain vote.'},
+ juge:{n:'Juge bègue',c:'village',set:'special',w:3,d:'Une fois dans la partie, tu peux déclencher un second vote juste après le premier.'},
+ soeurs:{n:'Deux Sœurs',c:'village',set:'special',w:2,g:2,d:'Les deux sœurs se reconnaissent dès la première nuit.'},
+ freres:{n:'Trois Frères',c:'village',set:'special',w:1.5,g:3,d:'Les trois frères se reconnaissent dès la première nuit.'},
+ enfant:{n:'Enfant sauvage',c:'village',set:'special',w:-1,d:'La première nuit, tu choisis un modèle. S’il meurt, tu deviens loup-garou.'},
+ chien_loup:{n:'Chien-Loup',c:'village',set:'special',w:-3,d:'La première nuit, tu choisis ton camp : rester villageois ou devenir loup-garou.'},
+ gml:{n:'Grand Méchant Loup',c:'loups',set:'special',w:-9,wolf:1,d:'Tu chasses avec la meute. Tant qu’aucun loup n’est mort, tu dévores une seconde victime chaque nuit.'},
+ loup_blanc:{n:'Loup Blanc',c:'solo',set:'special',w:-9,wolf:1,d:'Tu chasses avec la meute, mais une nuit sur deux tu peux dévorer un loup. Tu gagnes si tu es le dernier survivant.'},
+ flute:{n:'Joueur de flûte',c:'solo',set:'special',w:-4,d:'Chaque nuit, tu charmes deux joueurs. Tu gagnes seul quand tous les survivants sont charmés.'},
+ ange:{n:'Ange',c:'solo',set:'special',w:0,d:'Tu gagnes seul si tu es éliminé au premier vote ou dévoré la première nuit. Sinon, tu deviens simple villageois.'}
+};
+const POWER=new Set(['voyante','sorciere','chasseur','petite_fille','salvateur','renard','montreur','chevalier','corbeau','juge','idiot','servante']);
+const PRESET={
+ base:[['voyante',3],['sorciere',7],['chasseur',7],['cupidon',9],['petite_fille',10],['voleur',12]],
+ special:[['voyante',3],['sorciere',7],['chasseur',7],['chien_loup',8],['salvateur',8],['ancien',9],['cupidon',9],['idiot',10],['montreur',11],['renard',12],['chevalier',12],['loup_blanc',13],['corbeau',14],['petite_fille',14],['enfant',15],['servante',16],['flute',17],['bouc',18],['juge',19],['soeurs',20],['voleur',21],['gml',22],['freres',23]]
+};
+const NMIN=3,NMAX=24,ESSENTIAL=new Set(['voyante','sorciere','chasseur']);
+function score(c){let s=0;for(const k in c)if(R[k])s+=R[k].w*c[k];return Math.round(s*10)/10}
+function cardsFor(n,c){return n+(c.voleur?2:0)}
+function wolfCards(c){return (c.loup||0)+(c.gml||0)+(c.loup_blanc||0)}
+function maxOf(k,n){return R[k].g||(k==='loup'?Math.floor((n-1)/2):k==='villageois'?99:1)}
+function preset(n,mode){
+  const c={},target=n/4.5,keep=Math.round(target)+Math.max(1,Math.floor(n/5));let used=0;
+  const fit=(c,used)=>{let best=null;const tot=cardsFor(n,c);
+    for(let w=1;w<=Math.max(1,Math.floor(n/3.5));w++){const v=tot-used-w;if(v<0)break;const s=score({...c,loup:w,villageois:v}),k=Math.abs(s)+2*Math.abs(w-target);if(!best||k<best.k)best={k,w,v,s}}return best};
+  for(const [k,m] of PRESET[mode]){const sz=R[k].g||1,extra=k==='voleur'?2:0;if(n<m||used+sz>cardsFor(n,c)+extra-keep)continue;
+    const t={...c,[k]:sz},b=fit(t,used+sz);if(!ESSENTIAL.has(k)&&(!b||Math.abs(b.s)>5))continue;c[k]=sz;used+=sz}
+  const best=fit(c,used);c.loup=best.w;c.villageois=best.v;return c;
+}
+function balance(s){const a=Math.abs(s),v=s>0;if(a<=5)return{t:'Équilibré',d:'Les deux camps ont leurs chances.'};
+  const fix=v?'Ajoute un loup ou retire un rôle du village pour rééquilibrer.':'Ajoute un rôle du village ou retire un loup pour rééquilibrer.';
+  return a<=11?{t:v?'Léger avantage au village':'Léger avantage aux loups',d:fix}:{t:v?'Le village est favori':'Les loups sont favoris',d:fix}}
+function validComp(n,c){
+  if(n<NMIN||n>NMAX)return `Il faut entre ${NMIN} et ${NMAX} joueurs.`;
+  const tot=cardsFor(n,c);let s=0;for(const k in c)s+=c[k];
+  if(s!==tot)return 'Le nombre de cartes ne correspond pas au nombre de joueurs.';
+  if(!c.voyante)return 'La Voyante est indispensable.';
+  if(wolfCards(c)<1)return 'Il faut au moins un loup-garou.';
+  if(wolfCards(c)*2>=n)return 'Il y a trop de loups : ils doivent être moins nombreux que les autres joueurs.';
+  return '';
+}
+
+let G=null;
+const P=id=>G.players[id];
+const alive=()=>G.players.filter(p=>p.alive);
+const has=r=>G.comp.has(r);
+const holders=r=>alive().filter(p=>p.role===r);
+const wolves=()=>alive().filter(p=>p.wolf);
+const powerOk=p=>!(G.powersLost&&POWER.has(p.role));
+const deadPublic=r=>cfg.reveal&&!alive().some(p=>p.role===r)&&G.players.some(p=>!p.alive&&!p.hidden&&p.role===r);
+const names=l=>l.map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' et $1');
+function log(t){G.log.push(`${G.phase} · ${t}`)}
+function opts(l,me){return l.map(p=>({id:p.id,label:p.name+(me&&p===me?' (toi)':'')}))}
+function nextAlive(seat,dir){const n=G.players.length;for(let k=1;k<n;k++){const q=G.players[((seat+dir*k)%n+n)%n];if(q.alive)return q}return null}
+function firstWolfLeft(seat){const n=G.players.length;for(let k=1;k<n;k++){const q=G.players[(seat+k)%n];if(q.alive&&q.wolf)return q}return null}
+function setRole(p,r){p.role=r;p.wolf=!!R[r].wolf;p.life=true;p.death=true;p.ancien=1}
+function carteFile(p){return p.role==='chien_loup'?(p.wolf?'carte_chien_loup_meute':'carte_chien_loup_village'):p.role==='enfant'&&p.wolf?'carte_enfant_loup':'carte_'+p.role}
+function rname(p){let s=R[p.role].n;if(p.role==='chien_loup')s+=p.wolf?' (passé chez les loups)':' (resté villageois)';if(p.role==='enfant'&&p.wolf)s+=' (devenu loup-garou)';if(p.orig!==p.role)s+=`, au départ ${R[p.orig].n}`;return s}
+const CAUSE={loups:n=>`Les loups-garous ont dévoré ${n}.`,sorciere:n=>`La Sorcière a empoisonné ${n}.`,loupblanc:n=>`Le Loup Blanc a dévoré ${n}.`,rouille:n=>`L’épée rouillée du Chevalier a emporté ${n}.`,chagrin:n=>`Le chagrin emporte ${n}, qui ne survit pas à son amour.`,chasseur:n=>`Le Chasseur abat ${n}.`,vote:n=>`Le village élimine ${n}.`,bouc:n=>`Le village sacrifie ${n}, le Bouc émissaire.`};
+const WIN={village:{t:'Le village a gagné',d:'Tous les ennemis de Thiercelieux ont été éliminés.',c:'vil'},loups:{t:'Les loups-garous ont gagné',d:'La meute a dévoré tout le village.',c:'lg'},amoureux:{t:'Les amoureux ont gagné',d:'Seuls les deux amoureux ont survécu.',c:'love'},flute:{t:'Le Joueur de flûte a gagné',d:'Tous les survivants sont sous son charme.',c:'solo'},loup_blanc:{t:'Le Loup Blanc a gagné',d:'Il est le dernier survivant de Thiercelieux.',c:'solo'},ange:{t:'L’Ange a gagné',d:'Il a quitté la partie dès le début, comme il l’espérait.',c:'solo'},personne:{t:'Personne n’a gagné',d:'Il ne reste plus personne à Thiercelieux.',c:'vil'}};
+
+function deal(){
+  const n=cfg.n,c=cfg.counts;let deck=[];for(const k in c)for(let i=0;i<c[k];i++)deck.push(k);deck=shuffle(deck);
+  const hand=deck.slice(0,n),extra=deck.slice(n),vi=extra.indexOf('voleur');
+  if(vi>=0){const j=Math.random()*n|0;[extra[vi],hand[j]]=[hand[j],extra[vi]]}
+  return{token:0,night:0,day:0,phase:'',extra,comp:new Set(deck),powersLost:false,wolfDied:false,lovers:[],salvLast:null,corbeau:null,rusty:null,enfantModel:null,renardOk:true,pfCaught:null,firstVoteDone:false,judgeUsed:false,maireDone:false,log:[],susp:{},trust:{},over:null,na:{wv:{}},
+    players:hand.map((r,i)=>({id:i,seat:i,name:(cfg.names[i]||'').trim()||`Joueur ${i+1}`,role:r,orig:r,wolf:!!R[r].wolf,alive:true,lover:false,charmed:false,maire:false,idiot:false,life:true,death:true,ancien:1,cause:null,hidden:false}))};
+}
+
+/* ---- Nuit : actions de chaque rôle ---- */
+const lost=k=>UI.info({kick:R[k].n,title:'Tu n’as plus de pouvoir',text:'Depuis que le village a tué l’Ancien, les villageois ont perdu leurs pouvoirs. Valide simplement.',ok:'Terminé'});
+async function actVoleur(x){const p=x.hs[0],[a,b]=G.extra,both=R[a].wolf&&R[b].wolf;
+  const r=await UI.choose({kick:'Voleur',title:'Les deux cartes du centre',text:both?'Ce sont deux cartes de loup : tu dois en prendre une.':'Prends l’une de ces cartes, ou garde la tienne.',list:[{id:0,label:R[a].n,sub:CAMP[R[a].c].n},{id:1,label:R[b].n,sub:CAMP[R[b].c].n}],skip:both?null:'Garder ma carte',ok:'Prendre cette carte'});
+  if(!r.length){log(`${p.name} (Voleur) garde sa carte.`);return UI.info({kick:'Voleur',title:'Tu gardes ta carte',text:'Tu joues désormais comme un simple villageois.',ok:'Terminé'})}
+  const card=G.extra[r[0]];G.extra[r[0]]='voleur';setRole(p,card);log(`${p.name} (Voleur) prend la carte ${R[card].n}.`);
+  return UI.info({kick:'Voleur',title:'Ta nouvelle carte',html:UI.card(card),ok:'Terminé'})}
+async function actChien(x){const p=x.hs[0];const r=await UI.choose({kick:'Chien-Loup',title:'Choisis ton camp',list:[{id:'v',label:'Rester fidèle au village'},{id:'l',label:'Rejoindre la meute',sub:'Tu te réveilleras avec les loups dès cette nuit'}],ok:'Choisir'});
+  if(r[0]==='l'){p.wolf=true;log(`${p.name} (Chien-Loup) rejoint la meute.`)}else log(`${p.name} (Chien-Loup) reste au village.`)}
+async function actCupidon(x){const r=await UI.choose({kick:'Cupidon',title:'Désigne deux amoureux',text:'Tu peux te choisir toi-même.',list:opts(alive(),x.hs[0]),n:2,ok:'Unir ces deux joueurs'});
+  r.forEach(id=>P(id).lover=true);G.lovers=r;log(`Cupidon unit ${P(r[0]).name} et ${P(r[1]).name}.`)}
+async function actAmoureux(x){const [a,b]=G.lovers.map(P),txt='Si l’un de vous meurt, l’autre meurt de chagrin. Si vous êtes de camps différents, vous gagnez ensemble en restant les deux derniers.';
+  if(x.mode==='vocal')return UI.info({kick:'Les amoureux',title:`${a.name} et ${b.name}`,text:'Vous êtes amoureux. '+txt,ok:'Terminé'});
+  const o=x.p===a?b:a;return UI.info({kick:'Cupidon t’a touché',title:`Tu es amoureux de ${o.name}`,text:txt,ok:'Terminé'})}
+async function actEnfant(x){const p=x.hs[0];const r=await UI.choose({kick:'Enfant sauvage',title:'Choisis ton modèle',text:'S’il meurt, tu deviendras loup-garou.',list:opts(alive().filter(q=>q!==p)),ok:'Choisir'});G.enfantModel=r[0];log(`L’Enfant sauvage choisit ${P(r[0]).name} comme modèle.`)}
+async function actFamille(x,k){return UI.info({kick:R[k].n,title:names(holders(k)),text:k==='soeurs'?'Vous êtes sœurs : vous pouvez vous faire confiance.':'Vous êtes frères : vous pouvez vous faire confiance.',ok:'Terminé'})}
+async function actVoyante(x){const p=x.hs[0];if(!powerOk(p))return lost('voyante');
+  const r=await UI.choose({kick:'Voyante',title:'De qui veux-tu voir le rôle ?',list:opts(alive().filter(q=>q!==p)),ok:'Sonder'});const t=P(r[0]);log(`La Voyante sonde ${t.name} : ${rname(t)}.`);
+  return UI.info({kick:'Voyante',title:`${t.name} est…`,html:UI.card(t.role),ok:'Terminé'})}
+async function actRenard(x){const p=x.hs[0];if(!powerOk(p))return lost('renard');
+  if(!G.renardOk)return UI.info({kick:'Renard',title:'Tu as perdu ton flair',text:'Tu ne peux plus rien flairer.',ok:'Terminé'});
+  const r=await UI.choose({kick:'Renard',title:'Qui veux-tu flairer ?',text:'Tu sentiras ce joueur et ses deux voisins.',list:opts(alive(),p),skip:'Ne pas flairer',ok:'Flairer'});if(!r.length)return;
+  const t=P(r[0]),grp=[...new Set([nextAlive(t.seat,-1),t,nextAlive(t.seat,1)].filter(Boolean))],yes=grp.some(q=>q.wolf);if(!yes)G.renardOk=false;
+  log(`Le Renard flaire ${names(grp)} : ${yes?'un loup':'aucun loup'}.`);
+  return UI.info({kick:'Renard',title:yes?'Ça sent le loup !':'Aucune odeur de loup',text:`Parmi ${names(grp)}, ${yes?'il y a au moins un loup-garou.':'il n’y a aucun loup-garou. Tu perds ton flair.'}`,ok:'Terminé'})}
+async function actSalvateur(x){const p=x.hs[0];if(!powerOk(p))return lost('salvateur');
+  const r=await UI.choose({kick:'Salvateur',title:'Qui protèges-tu cette nuit ?',text:G.salvLast!=null?`Tu ne peux pas protéger ${P(G.salvLast).name} deux nuits de suite.`:'Tu peux te protéger toi-même.',list:opts(alive().filter(q=>q.id!==G.salvLast),p),skip:'Ne protéger personne',ok:'Protéger'});
+  G.na.salv=r.length?r[0]:null;if(r.length)log(`Le Salvateur protège ${P(r[0]).name}.`)}
+async function actLoups(x){const t=alive().filter(q=>!q.wolf);
+  if(!t.length)return UI.info({kick:'Loups-Garous',title:'Aucune proie',text:'Il ne reste aucun villageois à dévorer.',ok:'Terminé'});
+  const pack='La meute : '+names(wolves())+'.',pf=G.pfCaught!=null&&P(G.pfCaught).alive?` La Petite Fille vous a surpris : c’est ${P(G.pfCaught).name} !`:'';
+  if(x.mode==='vocal'){const r=await UI.choose({kick:'Loups-Garous',title:'Qui dévorez-vous cette nuit ?',text:pack+pf,list:opts(t),ok:'Dévorer'});G.na.wolf=r[0];log(`Les loups attaquent ${P(r[0]).name}.`);return}
+  const v=Object.entries(G.na.wv).map(([w,c])=>`${P(+w).name} → ${P(c).name}`);
+  const r=await UI.choose({kick:'Loup-Garou',title:'Qui veux-tu dévorer ?',text:pack+pf+(v.length?` Déjà votés : ${v.join(' · ')}.`:' Tu votes en premier : les loups suivants verront ton choix.'),list:opts(t),ok:'Voter'});G.na.wv[x.p.id]=r[0]}
+async function actPF(x){const p=x.p;if(!powerOk(p))return lost('petite_fille');
+  const r=await UI.choose({kick:'Petite Fille',title:'Espionner les loups ?',text:'Une chance sur deux d’apercevoir un loup, une chance sur cinq d’être repérée par la meute.',list:[{id:'y',label:'Entrouvrir les yeux'}],skip:'Rester sage',ok:'Espionner'});if(!r.length)return;
+  const caught=Math.random()<.2,w=Math.random()<.5?rnd(wolves()):null;if(caught){G.pfCaught=p.id;log(`La Petite Fille (${p.name}) est repérée par les loups.`)}
+  return UI.info({kick:'Petite Fille',title:w?`Tu as aperçu ${w.name}`:'Tu n’as rien vu',text:(w?`${w.name} est un loup-garou.`:'Les loups étaient trop bien cachés.')+(caught?' Un loup a croisé ton regard…':''),ok:'Terminé'})}
+async function actLB(x){const p=x.hs[0],o=wolves().filter(q=>q!==p);if(!o.length)return UI.info({kick:'Loup Blanc',title:'Plus aucun autre loup',text:'Tu es le dernier loup en vie.',ok:'Terminé'});
+  const r=await UI.choose({kick:'Loup Blanc',title:'Dévorer un loup ?',text:'Cette nuit, tu peux éliminer un membre de la meute.',list:opts(o),skip:'Épargner la meute',ok:'Dévorer'});G.na.lb=r.length?r[0]:null;if(r.length)log(`Le Loup Blanc attaque ${P(r[0]).name}.`)}
+async function actGML(x){const t=alive().filter(q=>!q.wolf&&q.id!==G.na.wolf);if(!t.length)return UI.info({kick:'Grand Méchant Loup',title:'Aucune autre proie',ok:'Terminé'});
+  const r=await UI.choose({kick:'Grand Méchant Loup',title:'Ta seconde victime',text:'Aucun loup n’est encore mort : tu peux dévorer un second joueur.',list:opts(t),skip:'Ne pas dévorer',ok:'Dévorer'});G.na.gml=r.length?r[0]:null;if(r.length)log(`Le Grand Méchant Loup attaque ${P(r[0]).name}.`)}
+function attacked(){return[...new Set([G.na.wolf,G.na.gml].filter(v=>v!=null))].filter(id=>{const p=P(id);return p.alive&&id!==G.na.salv&&!(p.role==='ancien'&&p.ancien>0)})}
+async function actSorciere(x){const p=x.hs[0];if(!powerOk(p))return lost('sorciere');
+  const v=attacked().map(P),txt=v.length?`Cette nuit, les loups ont attaqué ${names(v)}.`:'Personne n’a été attaqué cette nuit.';
+  if(p.life&&v.length){const r=await UI.choose({kick:'Sorcière',title:'Potion de vie',text:txt+' Veux-tu sauver la victime ?',list:opts(v,p),skip:'Garder la potion',ok:'Sauver'});if(r.length){G.na.save=r[0];p.life=false;log(`La Sorcière sauve ${P(r[0]).name}.`)}}
+  else await UI.info({kick:'Sorcière',title:v.length?names(v):'Nuit calme',text:txt+(p.life?'':' Tu as déjà utilisé ta potion de vie.'),ok:'Continuer'});
+  if(p.death){const l=alive().filter(q=>q!==p);const r=await UI.choose({kick:'Sorcière',title:'Potion de mort',text:'Veux-tu empoisonner un joueur ?',list:opts(l),skip:'Garder la potion',ok:'Empoisonner'});if(r.length){G.na.poison=r[0];p.death=false;log(`La Sorcière empoisonne ${P(r[0]).name}.`)}}
+  else if(x.mode==='vocal')await UI.info({kick:'Sorcière',title:'Plus de potion de mort',ok:'Terminé'})}
+async function actFlute(x){const p=x.hs[0],c=alive().filter(q=>q!==p&&!q.charmed);if(!c.length)return UI.info({kick:'Joueur de flûte',title:'Tout le monde est déjà charmé',ok:'Terminé'});
+  const n=Math.min(2,c.length),r=await UI.choose({kick:'Joueur de flûte',title:n===2?'Charme deux joueurs':'Charme le dernier joueur',list:opts(c),n,ok:'Charmer'});r.forEach(id=>P(id).charmed=true);log(`Le Joueur de flûte charme ${names(r.map(P))}.`)}
+async function actCharmes(x){const ch=alive().filter(q=>q.charmed);
+  if(x.mode==='vocal')return UI.info({kick:'Les charmés',title:names(ch),text:'Vous êtes charmés par le Joueur de flûte. Reconnaissez-vous, puis refermez les yeux.',ok:'Terminé'});
+  return UI.info({kick:'Joueur de flûte',title:'Tu es charmé',text:`Les joueurs charmés : ${names(ch)}.`,ok:'Terminé'})}
+async function actCorbeau(x){const p=x.hs[0];if(!powerOk(p))return lost('corbeau');
+  const r=await UI.choose({kick:'Corbeau',title:'Qui désignes-tu ?',text:'Ce joueur commencera le prochain vote avec deux voix contre lui.',list:opts(alive().filter(q=>q!==p)),skip:'Ne désigner personne',ok:'Désigner'});G.na.corbeau=r.length?r[0]:null}
+async function decoy(p,second){const k=second?'trust':'susp';
+  const r=await UI.choose({kick:`Nuit ${G.night} · ${p.name}`,title:second?'En qui as-tu le plus confiance ?':'Qui te paraît le plus suspect ?',text:'Ta réponse reste secrète jusqu’à la fin de la partie.',list:opts(alive().filter(q=>q!==p)),ok:'Valider'});G[k][r[0]]=(G[k][r[0]]||0)+1}
+
+const STEPS=[
+ {id:'voleur',card:'voleur',n1:1,act:actVoleur,wake:'Le Voleur se réveille… Il peut échanger sa carte contre l’une des deux cartes du centre.',sleep:'Le Voleur se rendort.'},
+ {id:'chien',card:'chien_loup',n1:1,act:actChien,wake:'Le Chien-Loup se réveille… Il doit choisir son camp : le village, ou la meute.',sleep:'Le Chien-Loup se rendort.'},
+ {id:'cupidon',card:'cupidon',n1:1,act:actCupidon,wake:'Cupidon se réveille… Il décoche ses flèches et désigne deux amoureux.',sleep:'Cupidon se rendort.'},
+ {id:'amoureux',n1:1,pass:'B',act:actAmoureux,wake:'Les amoureux se réveillent… Ils regardent le téléphone, et se découvrent.',sleep:'Les amoureux se rendorment.'},
+ {id:'enfant',card:'enfant',n1:1,act:actEnfant,wake:'L’Enfant sauvage se réveille… Il choisit son modèle.',sleep:'L’Enfant sauvage se rendort.'},
+ {id:'soeurs',card:'soeurs',n1:1,act:x=>actFamille(x,'soeurs'),wake:'Les deux Sœurs se réveillent… et se reconnaissent.',sleep:'Les Sœurs se rendorment.'},
+ {id:'freres',card:'freres',n1:1,act:x=>actFamille(x,'freres'),wake:'Les trois Frères se réveillent… et se reconnaissent.',sleep:'Les Frères se rendorment.'},
+ {id:'voyante',card:'voyante',act:actVoyante,wake:'La Voyante se réveille… Elle se penche sur sa boule de cristal, et choisit le joueur dont elle veut percer le secret.',sleep:'La Voyante se rendort.'},
+ {id:'renard',card:'renard',act:actRenard,wake:'Le Renard se réveille… Il peut flairer un joueur, et ses deux voisins.',sleep:'Le Renard se rendort.'},
+ {id:'salvateur',card:'salvateur',act:actSalvateur,wake:'Le Salvateur se réveille… Il choisit qui il protégera cette nuit.',sleep:'Le Salvateur se rendort.'},
+ {id:'loups',act:actLoups,wake:'Les Loups-Garous se réveillent… Ils se reconnaissent, et choisissent leur victime.',sleep:'Les Loups-Garous se rendorment.'},
+ {id:'pf',card:'petite_fille',tour:1,act:actPF},
+ {id:'loup_blanc',card:'loup_blanc',even:1,act:actLB,wake:'Le Loup Blanc se réveille… S’il le souhaite, il peut dévorer un autre loup.',sleep:'Le Loup Blanc se rendort.'},
+ {id:'gml',card:'gml',cond:()=>!G.wolfDied,act:actGML,wake:'Le Grand Méchant Loup se réveille… Il a encore faim : il choisit une seconde victime.',sleep:'Le Grand Méchant Loup se rendort.'},
+ {id:'sorciere',card:'sorciere',pass:'B',act:actSorciere,wake:'La Sorcière se réveille… Elle découvre la victime de la nuit, et peut utiliser ses potions.',sleep:'La Sorcière se rendort.'},
+ {id:'flute',card:'flute',act:actFlute,wake:'Le Joueur de flûte se réveille… Sa mélodie charme deux joueurs.',sleep:'Le Joueur de flûte se rendort.'},
+ {id:'charmes',pass:'B',act:actCharmes,wake:'Les joueurs charmés se réveillent… Ils regardent le téléphone, et se reconnaissent.',sleep:'Les charmés se rendorment.'},
+ {id:'corbeau',card:'corbeau',act:actCorbeau,wake:'Le Corbeau se réveille… Il peut désigner un joueur, qui aura deux voix contre lui demain.',sleep:'Le Corbeau se rendort.'}
+];
+const present=st=>st.card?has(st.card)&&!deadPublic(st.card):st.id==='amoureux'?has('cupidon'):st.id==='charmes'?has('flute')&&!deadPublic('flute'):true;
+const applies=st=>(!st.n1||G.night===1)&&(!st.even||G.night%2===0)&&(!st.cond||st.cond());
+const holdersFor=st=>st.id==='loups'?wolves():st.id==='amoureux'?alive().filter(p=>p.lover):st.id==='charmes'?alive().filter(p=>p.charmed):holders(st.card);
+
+async function night(){
+  G.night++;G.phase=`Nuit ${G.night}`;G.na={wv:{}};UI.phase('night',G.phase);
+  if(cfg.night==='vocal'){
+    await UI.announce(G.night===1?'La nuit tombe sur Thiercelieux… Les volets se ferment, les lanternes s’éteignent une à une. Le village s’endort. Fermez tous les yeux.':'La nuit retombe sur Thiercelieux… Le village s’endort. Fermez les yeux.',G.night===1?'night1':'nightN');
+    for(const st of STEPS){if(st.tour||!present(st)||!applies(st))continue;
+      await UI.announce(st.wake,'wake_'+st.id);const hs=holdersFor(st);
+      if(hs.length)await st.act({mode:'vocal',hs});else await UI.wait(4500+Math.random()*4000);
+      UI.dark();await UI.announce(st.sleep,'sleep_'+st.id);await UI.wait(600)}
+  }else{
+    await UI.announce('La nuit tombe sur Thiercelieux… Le téléphone passe de main en main : chacun agit en secret.','nightTour');
+    const a=alive(),s=(G.night-1)%a.length,order=[...a.slice(s),...a.slice(0,s)];
+    await tourPass(order,'A');
+    const v=Object.values(G.na.wv);if(v.length){const c={};v.forEach(t=>c[t]=(c[t]||0)+1);const m=Math.max(...Object.values(c));G.na.wolf=rnd(Object.keys(c).filter(k=>c[k]===m).map(Number));log(`La meute attaque ${P(G.na.wolf).name}.`)}
+    if(STEPS.some(st=>st.pass==='B'&&present(st)&&applies(st)))await tourPass(order,'B');
+  }
+}
+async function tourPass(order,ps){
+  for(const p of order){
+    await UI.handoff(p,`${G.phase}${ps==='B'?' · second tour':''}`);
+    const acts=STEPS.filter(st=>(st.pass||'A')===ps&&present(st)&&applies(st)&&holdersFor(st).includes(p));
+    if(acts.length){for(const st of acts)await st.act({mode:'tour',p,hs:[p]})}else await decoy(p,ps==='B');
+  }
+}
+function resolveNight(){
+  const d=[],na=G.na;
+  for(const id of [...new Set([na.wolf,na.gml].filter(v=>v!=null))]){const p=P(id);if(!p.alive||id===na.salv)continue;if(p.role==='ancien'&&p.ancien>0){p.ancien--;log(`L’Ancien (${p.name}) survit à l’attaque.`);continue}if(id===na.save)continue;d.push({id,cause:'loups'})}
+  if(na.poison!=null)d.push({id:na.poison,cause:'sorciere'});
+  if(na.lb!=null&&na.lb!==na.salv)d.push({id:na.lb,cause:'loupblanc'});
+  if(G.rusty&&G.rusty.night===G.night){const w=firstWolfLeft(G.rusty.seat);if(w)d.push({id:w.id,cause:'rouille'});G.rusty=null}
+  G.salvLast=na.salv??null;
+  const seen=new Set();return d.filter(x=>!seen.has(x.id)&&seen.add(x.id));
+}
+async function processDeaths(list){
+  const q=[...list];
+  while(q.length){
+    const {id,cause,hidden}=q.shift(),p=P(id);if(!p.alive)continue;
+    p.alive=false;p.cause=cause;p.hidden=!!hidden;if(p.wolf)G.wolfDied=true;log(`${p.name} meurt (${rname(p)}) : ${CAUSE[cause](p.name)}`);
+    await UI.death(p,cause,hidden);
+    if(p.role==='ange'&&!G.firstVoteDone&&(cause==='vote'||cause==='bouc'||(cause==='loups'&&G.night===1))){G.over={w:'ange'};return}
+    if(p.lover){const o=G.players.find(x=>x.lover&&x!==p);if(o&&o.alive)q.push({id:o.id,cause:'chagrin'})}
+    if(p.role==='ancien'&&['vote','bouc','sorciere','chasseur'].includes(cause)&&!G.powersLost){G.powersLost=true;log('Les villageois perdent leurs pouvoirs.');
+      await UI.info({kick:'Ancien',title:'Le village a tué son Ancien',text:'Par cette faute, tous les villageois perdent leurs pouvoirs jusqu’à la fin de la partie.',speak:'Le village a tué son Ancien : tous les villageois perdent leurs pouvoirs.',key:'ancien'})}
+    if(p.role==='chasseur'&&powerOk(p)&&alive().length){const r=await UI.choose({kick:'Chasseur',title:`${p.name} tire une dernière fois`,text:'Le Chasseur désigne le joueur qu’il emporte avec lui.',list:opts(alive()),skip:'Ne tirer sur personne',ok:'Tirer'});if(r.length)q.unshift({id:r[0],cause:'chasseur'})}
+    if(p.maire){p.maire=false;const c=alive();if(c.length){const r=await UI.choose({kick:'Maire',title:`${p.name} transmet son écharpe`,text:'Le Maire désigne son successeur.',list:opts(c),ok:'Nommer'});P(r[0]).maire=true;log(`${P(r[0]).name} devient Maire.`);if(cfg.engine==='paul')await UI.announce(`${P(r[0]).name} devient Maire.`,[{p:'maire_successeur'},{n:P(r[0]).name}])}}
+    if(p.role==='chevalier'&&cause==='loups'&&powerOk(p))G.rusty={night:G.night+1,seat:p.seat};
+    const e=G.players.find(x=>x.role==='enfant'&&x.alive&&!x.wolf&&G.enfantModel===p.id);if(e){e.wolf=true;log(`${e.name} (Enfant sauvage) devient loup-garou.`)}
+  }
+}
+async function dawn(){
+  G.day++;G.phase=`Jour ${G.day}`;const d=resolveNight();UI.phase('day',G.phase);
+  await UI.announce(cfg.night==='vocal'?'Le coq chante… Le jour se lève sur Thiercelieux. Le village se réveille : ouvrez les yeux.':'Le coq chante… Le jour se lève sur Thiercelieux.',cfg.night==='vocal'?'dawnVocal':'dawnTour');
+  if(!d.length)await UI.info({kick:'Aube',title:'Personne n’est mort cette nuit',speak:'Personne n’est mort cette nuit.',key:'nobody'});else await processDeaths(d);
+  if(G.over)return;
+  const m=holders('montreur')[0];
+  if(m&&powerOk(m)){const g=[nextAlive(m.seat,-1),nextAlive(m.seat,1)].some(q=>q&&q.wolf);await UI.info({kick:'Montreur d’ours',title:g?'L’ours grogne !':'L’ours reste calme',text:g?`Au moins un des voisins de ${m.name} est un loup-garou.`:`Aucun des voisins de ${m.name} n’est un loup-garou.`,speak:g?'Grrr… L’ours du Montreur grogne !':'L’ours du Montreur reste calme.',key:g?'ours_oui':'ours_non'})}
+  G.corbeau=G.na.corbeau??null;
+  if(G.corbeau!=null&&P(G.corbeau).alive)await UI.info({kick:'Corbeau',title:`Le Corbeau désigne ${P(G.corbeau).name}`,text:'Il commencera le vote avec deux voix contre lui.',speak:`Le Corbeau a désigné ${P(G.corbeau).name}. Il commence le vote avec deux voix contre lui.`,key:['corbeau',{n:P(G.corbeau).name},{p:'corbeau_b'}]});
+}
+async function resolveVote(r){
+  if(r.kind==='none')return UI.info({kick:G.phase,title:'Personne n’est éliminé aujourd’hui',speak:'Personne n’est éliminé aujourd’hui.',key:'none'});
+  let id=r.id,cause='vote';
+  if(r.kind==='tie'){const b=holders('bouc')[0],m=alive().find(p=>p.maire);
+    if(b){id=b.id;cause='bouc';await UI.info({kick:'Égalité',title:'Le Bouc émissaire paie pour tous',text:`${b.name} est sacrifié. Avant de partir, il annonce à voix haute qui pourra voter demain.`})}
+    else if(m){const c=await UI.choose({kick:'Égalité',title:`${m.name}, le Maire, tranche`,list:opts(r.ids.map(P)),ok:'Éliminer'});id=c[0]}
+    else return UI.info({kick:'Égalité',title:'Personne n’est éliminé',text:'Sans Maire pour trancher, le village épargne tout le monde aujourd’hui.',speak:'Égalité : personne n’est éliminé.',key:'tie_none'})}
+  const t=P(id);
+  if(cause==='vote'&&t.role==='idiot'&&!t.idiot&&powerOk(t)){t.idiot=true;log(`${t.name} est révélé Idiot du village.`);return UI.info({kick:'Idiot du village',title:`${t.name} est l’Idiot du village`,text:'Le village l’épargne. Il reste en jeu, mais ne vote plus.',speak:`${t.name} est l’Idiot du village. Il est épargné, mais ne votera plus.`,key:['idiot',{n:t.name},{p:'idiot_b'}]})}
+  if(has('servante')&&!deadPublic('servante')){
+    const r2=await UI.choose({kick:'Servante dévouée',title:`Avant de révéler la carte de ${t.name}…`,text:'La Servante dévouée peut se lever, se révéler et prendre sa place. Elle récupère son rôle en secret.',list:[{id:'y',label:'La Servante se révèle'}],skip:'Personne ne se révèle',ok:'Confirmer'});
+    if(r2.length){const s=holders('servante')[0];
+      if(!s||s===t||s.lover||!powerOk(s))await UI.info({kick:'Servante dévouée',title:'Aucune Servante ne peut prendre sa place'});
+      else{const was=t.role;s.role=t.role;s.wolf=t.wolf;s.life=t.life;s.death=t.death;s.ancien=t.ancien;s.idiot=t.idiot;log(`La Servante (${s.name}) prend le rôle de ${t.name} : ${R[was].n}.`);
+        await UI.info({kick:'Servante dévouée',title:`${s.name} prend la place de ${t.name}`,text:'Sa carte part avec elle sans être révélée.',speak:`${s.name}, la Servante dévouée, prend la place de ${t.name}.`,key:['servante',{n:s.name},{p:'servante_b'},{n:t.name}]});
+        return processDeaths([{id,cause,hidden:true}])}}}
+  return processDeaths([{id,cause}]);
+}
+async function day(){
+  if(cfg.maire&&!G.maireDone){G.maireDone=true;const r=await UI.choose({kick:'Élection',title:'Le village élit son Maire',text:'Débattez, votez à main levée puis désignez l’élu. Sa voix comptera double et il tranchera les égalités.',list:opts(alive()),ok:'Élire'});P(r[0]).maire=true;log(`${P(r[0]).name} est élu Maire.`);await UI.announce(`${P(r[0]).name} est élu Maire de Thiercelieux.`,['maire',{n:P(r[0]).name}])}
+  await UI.debate();
+  for(let again=true;again;){again=false;
+    const r=await UI.vote();
+    if(r.judge){const j=holders('juge')[0];if(j&&powerOk(j)){G.judgeUsed=true;again=true;log('Le Juge bègue réclame un second vote.')}else await UI.info({kick:'Juge bègue',title:'Aucun Juge bègue ne peut intervenir'})}
+    await resolveVote(r);G.firstVoteDone=true;
+    if(checkWin())return;
+    if(again)await UI.info({kick:'Juge bègue',title:'Second vote',text:'Le Juge bègue exige un nouveau vote, sans débat.',speak:'Le Juge bègue exige un second vote, sans débat.',key:'juge'});
+  }
+}
+function checkWin(){
+  if(G.over)return G.over;const a=alive();let w=null;
+  if(!a.length)w='personne';
+  else if(a.length===2&&a.every(p=>p.lover)&&a[0].wolf!==a[1].wolf)w='amoureux';
+  else{const fl=a.find(p=>p.role==='flute'),wl=a.filter(p=>p.wolf);
+    if(fl&&a.every(p=>p===fl||p.charmed))w='flute';
+    else if(a.length===1&&a[0].role==='loup_blanc')w='loup_blanc';
+    else if(wl.length===a.length){if(!a.some(p=>p.role==='loup_blanc'))w='loups'}
+    else if(!wl.length&&!fl)w='village'}
+  if(w)G.over={w};return G.over;
+}
+async function runGame(){
+  try{
+    await UI.reveal();
+    for(;;){await night();await dawn();if(checkWin())break;await day();if(checkWin())break}
+    await UI.end(G.over);
+  }catch(e){if(e!==STOP)throw e}
+}
+/*@ui*/
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cfg={n:8,names:[],mode:'base',counts:null,night:'vocal',voice:true,rate:.92,pitch:.85,voiceURI:'',engine:'paul',amb:true,maire:true,debate:180,reveal:true};
+try{const s=JSON.parse(localStorage.getItem('lgt-cfg-v1')||'null');if(s)cfg={...cfg,...s}}catch(e){}
+if(!cfg.paulSet){cfg.paulSet=1}if(cfg.engine==='tom'||cfg.engine==='pierre')cfg.engine='paul';
+const save=()=>{try{localStorage.setItem('lgt-cfg-v1',JSON.stringify(cfg))}catch(e){}};
+let tok=0,wakeLock=null;
+const live=t=>{if(t!==tok)throw STOP};
+
+/* ---- décor ---- */
+function drawScene(){let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;let h='';
+  h+=`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+  <symbol id="pn" viewBox="0 0 40 100"><path d="M20 0 L33 32 H26 L37 60 H28 L40 90 H23 V100 H17 V90 H0 L12 60 H3 L14 32 H7 Z"/></symbol></defs>
+  <rect width="1200" height="260" fill="url(#sk)"/>`;
+  for(let i=0;i<70;i++)h+=`<circle class="st" cx="${(r()*1200).toFixed(1)}" cy="${(r()*150).toFixed(1)}" r="${(.6+r()*1.4).toFixed(2)}"/>`;
+  h+=`<g id="orbg"><circle class="halo" cx="760" cy="74" r="78"/><circle class="halo" cx="760" cy="74" r="56"/><circle class="orb" cx="760" cy="74" r="38"/></g>`;
+  h+=`<path class="hill" d="M0 196 Q120 150 260 182 T540 170 T820 178 T1200 160 V260 H0Z" opacity=".85"/>`;
+  for(let x=-10;x<1210;x+=16+r()*18){const k=.55+r()*.5;h+=`<use href="#pn" class="pine" x="${x.toFixed(0)}" y="${(196-70*k).toFixed(0)}" width="${(28*k).toFixed(0)}" height="${(70*k).toFixed(0)}"/>`}
+  const hs=[[300,1],[372,.8],[455,1.15],[560,.9],[640,1.05],[735,.85],[812,1]];
+  for(const [x,k] of hs){const w=62*k,ht=40*k,y=222-ht;
+    h+=`<g><rect class="house" x="${x}" y="${y}" width="${w}" height="${ht}"/><path class="roof" d="M${x-6} ${y} L${x+w/2} ${y-30*k} L${x+w+6} ${y}Z"/><rect class="roof" x="${x+w*.68}" y="${y-26*k}" width="${8*k}" height="${18*k}"/><rect class="win" x="${x+w*.18}" y="${y+ht*.3}" width="${w*.18}" height="${ht*.3}"/><rect class="win" x="${x+w*.6}" y="${y+ht*.3}" width="${w*.18}" height="${ht*.3}"/></g>`}
+  h+=`<path class="gr" d="M0 226 Q600 208 1200 226 V260 H0Z"/>`;
+  for(const [x,k] of [[30,1.5],[95,1.15],[150,1.35],[1050,1.4],[1110,1.1],[1160,1.55]])h+=`<use href="#pn" class="pine" x="${x}" y="${240-90*k}" width="${36*k}" height="${90*k}"/>`;
+  $('#sky').innerHTML=h}
+drawScene();
+
+/* ---- voix du conteur ---- */
+let voices=[],onVoices=()=>{};
+const loadV=()=>{try{voices=speechSynthesis.getVoices()||[]}catch(e){}onVoices()};
+if('speechSynthesis' in window){loadV();try{speechSynthesis.addEventListener('voiceschanged',loadV)}catch(e){}setTimeout(loadV,700)}
+const MALE=/Thomas|Henri|Paul|R[ée]my|Nicolas|Jacques|Claude|Guillaume|Alain|Antoine|J[ée]r[ôo]me|Maxime|Yves|Fabrice|Mathieu|Vincent|Grandpa|Grand-p[èe]re|Eddy|Reed|Rocko|x-fr[bd]|\bmale\b|homme/i;
+const GOOD=/Natural|Naturel|Premium|Enhanced|Amélior|Neural|Online|Wavenet|network/i;
+const frVoices=()=>voices.filter(v=>/^fr/i.test(v.lang));
+const vScore=v=>(/fr[-_]FR/i.test(v.lang)?3:0)+(MALE.test(v.name+' '+v.voiceURI)?6:0)+(GOOD.test(v.name+' '+v.voiceURI)?3:0)+(v.localService?0:1);
+function vLabel(v){const raw=v.name+' '+v.voiceURI;
+  let n=String(v.name).replace(/^com\.apple\.[\w.-]*\./i,'').replace(/\b(Microsoft|Google|Apple|Samsung|Online|Desktop|Natural|Naturel|Neural|Premium|Enhanced|Amélioré[e]?|Compact|eloquence|siri)\b/gi,'')
+    .replace(/\([^)]*\)/g,'').replace(/\s*[-–]\s*(French|Français|France|Canada|Belgique|Suisse).*$/i,'').replace(/\b(fran[cç]ais[e]?|French|fr[-_][A-Z]{2})\b/gi,'').replace(/[_.-]+/g,' ').replace(/\s+/g,' ').trim();
+  const ax=/x-fr([a-z])-(local|network)/i.exec(raw);if(ax)n='Android';
+  if(!n)n=(/Google/i.exec(raw)||/Microsoft/i.exec(raw)||/Samsung/i.exec(raw)||['Voix'])[0];n=n.charAt(0).toUpperCase()+n.slice(1);
+  const reg=/CA/i.test(v.lang.slice(3))?'québécoise':/BE/i.test(v.lang.slice(3))?'belge':/CH/i.test(v.lang.slice(3))?'suisse':'';
+  return reg?`${n} (${reg.replace('québécoise','Québec').replace('belge','Belgique').replace('suisse','Suisse')})`:n}
+function frVoice(){const f=frVoices();if(cfg.voiceURI){const v=f.find(v=>v.voiceURI===cfg.voiceURI);if(v)return v}return [...f].sort((a,b)=>vScore(b)-vScore(a))[0]||null}
+const chunks=t=>String(t).replace(/\s+/g,' ').split(/(?<=[.!?…:;])\s+/).filter(Boolean);
+function sayOne(text){return new Promise(res=>{try{const u=new SpeechSynthesisUtterance(text),v=frVoice();u.lang=v?v.lang:'fr-FR';if(v)u.voice=v;u.rate=+cfg.rate||1;u.pitch=+cfg.pitch||1;u.volume=1;
+  let d=0;const f=()=>{if(!d){d=1;clearTimeout(to);res()}};u.onend=f;u.onerror=f;const to=setTimeout(f,2500+text.length*95/(+cfg.rate||1));speechSynthesis.resume();speechSynthesis.speak(u)}catch(e){res()}})}
+let sq=Promise.resolve(),sqTok=0,curSrc=null;
+const enqueue=fn=>{const t=sqTok,p=sq.then(()=>t===sqTok?fn(t):null);sq=p.catch(()=>{});return p};
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function ttsRun(text,t){if(!('speechSynthesis' in window))return;for(const c of chunks(text)){if(t!==sqTok)return;await sayOne(c);if(t!==sqTok)return;await nap(/…$/.test(c)?700:/[:;]$/.test(c)?300:420)}}
+function speak(text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();return enqueue(async t=>{amb.duck(true);await ttsRun(text,t);amb.duck(false)})}
+/* voix IA : phrases enregistrées à l’avance (Piper, voix « tom » et « pierre »), jouées par Web Audio */
+const CLIPS=new Set(["ancien", "corbeau", "dawnTour", "dawnVocal", "death_bouc", "death_chagrin", "death_chasseur", "death_loupblanc", "death_loups", "death_rouille", "death_sorciere", "death_vote", "idiot", "juge", "maire", "night1", "nightN", "nightTour", "nobody", "none", "ours_non", "ours_oui", "role_ancien", "role_ange", "role_bouc", "role_chasseur", "role_chevalier", "role_chien_loup", "role_corbeau", "role_cupidon", "role_enfant", "role_flute", "role_freres", "role_gml", "role_idiot", "role_juge", "role_loup", "role_loup_blanc", "role_montreur", "role_petite_fille", "role_renard", "role_salvateur", "role_servante", "role_soeurs", "role_sorciere", "role_villageois", "role_voleur", "role_voyante", "sample", "servante", "sleep_amoureux", "sleep_charmes", "sleep_chien", "sleep_corbeau", "sleep_cupidon", "sleep_enfant", "sleep_flute", "sleep_freres", "sleep_gml", "sleep_loup_blanc", "sleep_loups", "sleep_renard", "sleep_salvateur", "sleep_soeurs", "sleep_sorciere", "sleep_voleur", "sleep_voyante", "temps", "tie_none", "wake_amoureux", "wake_charmes", "wake_chien", "wake_corbeau", "wake_cupidon", "wake_enfant", "wake_flute", "wake_freres", "wake_gml", "wake_loup_blanc", "wake_loups", "wake_renard", "wake_salvateur", "wake_soeurs", "wake_sorciere", "wake_voleur", "wake_voyante", "win_amoureux", "win_ange", "win_flute", "win_loup_blanc", "win_loups", "win_personne", "win_village"]);
+const bufs={};
+/* Les phrases enregistrées passent par un seul lecteur <audio> débloqué au premier toucher :
+   sur iPhone, Web Audio se tait avec le bouton silencieux et après une mise en veille, pas le lecteur audio. */
+const SILENT='data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+let AEL=null,aelOk=false;
+function actx(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(!AEL){AEL=new Audio();AEL.setAttribute('playsinline','');AEL.preload='auto'}
+  if(!aelOk&&AEL.paused){try{AEL.src=SILENT;const p=AEL.play();if(p)p.then(()=>{aelOk=true}).catch(()=>{})}catch(e){}}
+  return AEL}
+const useIA=()=>cfg.engine==='tom'||cfg.engine==='pierre'||cfg.engine==='paul';
+/* voix de Paul K (ElevenLabs) : phrases + prénoms ; un prénom absent est lu par la voix du téléphone */
+const PAUL=new Set(["ancien_pouvoirs", "aube_personne", "carte_ancien", "carte_ange", "carte_bouc", "carte_cachee", "carte_chasseur", "carte_chevalier", "carte_chien_loup_meute", "carte_chien_loup_village", "carte_corbeau", "carte_cupidon", "carte_enfant", "carte_enfant_loup", "carte_flute", "carte_freres", "carte_gml", "carte_idiot", "carte_juge", "carte_loup", "carte_loup_blanc", "carte_montreur", "carte_petite_fille", "carte_renard", "carte_salvateur", "carte_servante", "carte_soeurs", "carte_sorciere", "carte_villageois", "carte_voleur", "carte_voyante", "corbeau_a", "corbeau_b", "debat", "dodo_amoureux", "dodo_charmes", "dodo_chien_loup", "dodo_corbeau", "dodo_cupidon", "dodo_enfant", "dodo_flute", "dodo_freres", "dodo_gml", "dodo_loup_blanc", "dodo_loups", "dodo_renard", "dodo_salvateur", "dodo_soeurs", "dodo_sorciere", "dodo_voleur", "dodo_voyante", "egalite_personne", "fin_amoureux", "fin_ange", "fin_flute", "fin_loup_blanc", "fin_loups", "fin_personne", "fin_village", "idiot_a", "idiot_b", "jour_tour", "jour_vocal", "juge", "maire", "maire_successeur", "mort_bouc", "mort_chagrin_a", "mort_chagrin_b", "mort_chasseur", "mort_loup_blanc", "mort_loups", "mort_rouille", "mort_sorciere", "mort_vote", "nuit_premiere", "nuit_suivante", "nuit_tour", "ours_calme", "ours_grogne", "prenom_adrien", "prenom_agathe", "prenom_agnes", "prenom_alexandre", "prenom_alexis", "prenom_alice", "prenom_amin", "prenom_anne_laure", "prenom_antoine", "prenom_arthur", "prenom_baptiste", "prenom_camille", "prenom_carole", "prenom_cecile", "prenom_eleonore", "prenom_etienne", "prenom_eugenie", "prenom_francois", "prenom_garance", "prenom_gautier", "prenom_gregoire", "prenom_isabelle", "prenom_jean", "prenom_jean_pierre", "prenom_jules", "prenom_julie", "prenom_lenael", "prenom_leopaul", "prenom_louis", "prenom_lucas", "prenom_lucie", "prenom_mael", "prenom_manon", "prenom_marc", "prenom_marie", "prenom_marie_astrid", "prenom_mathilde", "prenom_milho", "prenom_nathan", "prenom_noa", "prenom_paul", "prenom_phoebe", "prenom_pierre", "prenom_raphael", "prenom_simon", "prenom_thomas", "prenom_tom", "prenom_tristan", "prenom_yann", "prenom_zoe", "reveil_amoureux", "reveil_charmes", "reveil_chien_loup", "reveil_corbeau", "reveil_cupidon", "reveil_enfant", "reveil_flute", "reveil_freres", "reveil_gml", "reveil_loup_blanc", "reveil_loups", "reveil_renard", "reveil_salvateur", "reveil_soeurs", "reveil_sorciere", "reveil_voleur", "reveil_voyante", "servante_a", "servante_b", "temps", "test", "vote_personne"]);
+const PAULK={night1:'nuit_premiere',nightN:'nuit_suivante',nightTour:'nuit_tour',dawnVocal:'jour_vocal',dawnTour:'jour_tour',nobody:'aube_personne',none:'vote_personne',tie_none:'egalite_personne',ancien:'ancien_pouvoirs',ours_oui:'ours_grogne',ours_non:'ours_calme',corbeau:'corbeau_a',idiot:'idiot_a',servante:'servante_a',juge:'juge',maire:'maire',temps:'temps',sample:'test',debat:'debat',death_loupblanc:'mort_loup_blanc',death_chagrin:'mort_chagrin_a'};
+function paulFile(k){if(PAULK[k])return PAULK[k];let m;if((m=/^(wake|sleep)_(.+)$/.exec(k)))return (m[1]==='wake'?'reveil_':'dodo_')+(m[2]==='chien'?'chien_loup':m[2]);if((m=/^death_(.+)$/.exec(k)))return 'mort_'+m[1];if((m=/^role_(.+)$/.exec(k)))return 'carte_'+m[1];if((m=/^win_(.+)$/.exec(k)))return 'fin_'+m[1];return null}
+const nameSlug=n=>String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]+/g,'_').replace(/^_+|_+$/g,'');
+const paulName=n=>{const f='prenom_'+nameSlug(n);return PAUL.has(f)?f:null};
+function loadClip(k){const id=cfg.engine+'/'+k;if(!bufs[id])bufs[id]=fetch(`audio/${id}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()}).then(b=>URL.createObjectURL(b.type?b:new Blob([b],{type:'audio/mpeg'})));bufs[id].catch(()=>{delete bufs[id]});return bufs[id]}
+async function playClip(k,t){const url=await loadClip(k);if(t!==sqTok)return;const a=actx();curSrc=a;
+  await new Promise((res,rej)=>{let done=0,to=0;const end=e=>{if(done)return;done=1;clearTimeout(to);a.onended=a.onerror=a.onloadedmetadata=null;e?rej(e):res()};
+    a.onended=()=>end();a.onerror=()=>end(new Error('audio'));
+    a.onloadedmetadata=()=>{if(isFinite(a.duration)){clearTimeout(to);to=setTimeout(()=>end(),a.duration*1000+1500)}};
+    to=setTimeout(()=>end(),20000);a.src=url;a.currentTime=0;
+    const p=a.play();if(p)p.then(()=>{aelOk=true}).catch(e=>end(e))});
+  if(curSrc===a)curSrc=null}
+function voice(keys,text,force){if((!cfg.voice&&!force)||!text)return Promise.resolve();keys=keys?[].concat(keys):[];
+  if(cfg.engine==='paul'){const parts=[];
+    for(const it of keys){let f=null;
+      if(typeof it==='string')f=paulFile(it);
+      else if(it.n!=null){f=paulName(it.n);if(!f){parts.push({t:it.n});continue}}
+      else f=it.p||(it.k&&paulFile(it.k));
+      if(!f||!PAUL.has(f))return speak(text,force);parts.push({f})}
+    if(!parts.length)return speak(text,force);
+    return enqueue(async t=>{amb.duck(true);try{for(const x of parts){if(t!==sqTok)break;if(x.f)await playClip(x.f,t);else await ttsRun(x.t,t);await nap(140)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
+  keys=keys.map(it=>typeof it==='string'?it:it.k).filter(Boolean);
+  if(!useIA()||!keys.length||!keys.every(k=>CLIPS.has(k)))return speak(text,force);
+  return enqueue(async t=>{amb.duck(true);try{for(const k of keys){if(t!==sqTok)break;await playClip(k,t);await nap(220)}}catch(e){await ttsRun(text,t)}amb.duck(false)})}
+function preload(){if(!useIA())return;let i=0;const ks=cfg.engine==='paul'?[...PAUL].filter(f=>!f.startsWith('prenom_')).concat(G?G.players.map(p=>paulName(p.name)).filter(Boolean):[]):[...CLIPS];const next=()=>{if(i<ks.length&&G)loadClip(ks[i++]).catch(()=>{}).finally(next)};next();next()}
+function hush(){sqTok++;sq=Promise.resolve();try{speechSynthesis.cancel()}catch(e){}try{if(curSrc){curSrc.pause();curSrc.dispatchEvent(new Event('ended'))}}catch(e){}curSrc=null;amb.duck(false)}
+const unlockAudio=()=>{try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}};
+/* ---- ambiance : vent et grillons, générés dans le navigateur ---- */
+const amb={ctx:null,g:null,ck:null,night:true,ducked:false,
+  start(){if(!cfg.amb||this.ctx)return;try{const x=this.ctx=actx();if(!x)return;
+    const len=x.sampleRate*6,b=x.createBuffer(1,len,x.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+    const s=x.createBufferSource();s.buffer=b;s.loop=true;const f=x.createBiquadFilter();f.type='lowpass';f.frequency.value=420;
+    const o=x.createOscillator();o.frequency.value=.07;const og=x.createGain();og.gain.value=260;o.connect(og);og.connect(f.frequency);
+    this.g=x.createGain();this.g.gain.value=0;s.connect(f);f.connect(this.g);this.g.connect(x.destination);s.start();o.start();
+    this.ck=setInterval(()=>this.chirp(),1600);this.level()}catch(e){}},
+  chirp(){const x=this.ctx;if(!x||!this.night||this.ducked||!cfg.amb||Math.random()<.45)return;const t=x.currentTime,fq=4200+Math.random()*400;
+    for(let k=0;k<3;k++){const o=x.createOscillator(),g=x.createGain(),a=t+k*.09;o.frequency.value=fq;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.01,a+.015);g.gain.linearRampToValueAtTime(0,a+.06);o.connect(g);g.connect(x.destination);o.start(a);o.stop(a+.07)}},
+  level(){if(!this.g)return;const v=!cfg.amb?0:this.ducked?.02:this.night?.075:.03;this.g.gain.setTargetAtTime(v,this.ctx.currentTime,.5)},
+  phase(k){this.night=k==='night';this.level()},
+  duck(on){this.ducked=on;this.level()},
+  stop(){try{clearInterval(this.ck);if(this.g)this.g.disconnect()}catch(e){}this.ctx=null;this.g=null}};
+async function keepAwake(){try{wakeLock=await navigator.wakeLock?.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(G&&document.visibilityState==='visible')keepAwake()});
+
+/* ---- écrans communs ---- */
+function screen(h){app.innerHTML=`<div class="game">${h}</div>`;window.scrollTo(0,0)}
+const head=o=>`<div class="hd">${o.kick?`<p class="kick">${esc(o.kick)}</p>`:''}<h2>${esc(o.title||'')}</h2>${o.text?`<p>${esc(o.text)}</p>`:''}</div>`;
+const moonIc='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" class="orb"/><circle cx="24" cy="26" r="4" fill="#00000018"/><circle cx="38" cy="38" r="6" fill="#00000014"/></svg>';
+const narr=(t,btn)=>`<div class="narr"><div>${moonIc}<p>${esc(t)}</p>${btn?'<button class="btn" id="nx">C’est annoncé</button>':''}</div></div>`;
+const ICON={
+ villageois:'<path d="M50 92V40M30 40Q50 50 70 40M30 40V14M50 40V10M70 40V14"/><path d="M38 92H62"/>',
+ loup:'<path class="f" d="M50 88L40 78L30 72L33 66L22 60L18 18L36 34L50 30L64 34L82 18L78 60L67 66L70 72L60 78Z"/><path class="b" d="M31 48L44 53L35 56ZM69 48L56 53L65 56ZM44 70H56L50 77ZM24 27L33 36L26 42ZM76 27L67 36L74 42Z"/>',
+ voyante:'<circle cx="50" cy="44" r="28"/><path class="f" d="M30 86H70L64 74H36Z"/><path d="M36 34Q40 25 49 22"/><path class="f" d="M52 34L55 42L63 45L55 48L52 56L49 48L41 45L49 42Z"/>',
+ sorciere:'<circle cx="50" cy="60" r="24"/><path d="M45 37V20M55 37V20"/><rect class="f" x="42" y="11" width="16" height="8" rx="2"/><path class="f" d="M28 62Q50 54 72 62A22 22 0 0 1 28 62Z"/><circle cx="43" cy="48" r="2.5"/><circle cx="55" cy="43" r="3.5"/>',
+ chasseur:'<circle cx="50" cy="50" r="27"/><circle cx="50" cy="50" r="12" opacity=".5"/><path d="M50 12V34M50 66V88M12 50H34M66 50H88"/><circle class="f" cx="50" cy="50" r="4"/>',
+ cupidon:'<path d="M50 84C22 64 14 42 28 31C38 23 47 28 50 37C53 28 62 23 72 31C86 42 78 64 50 84Z"/><path d="M14 82L86 18M86 18L73 20M86 18L84 31M14 82L12 72M14 82L24 84M21 76L18 67M21 76L30 78"/>',
+ petite_fille:'<path d="M14 52Q50 22 86 52Q50 80 14 52Z"/><circle class="f" cx="50" cy="57" r="9"/><path class="f" d="M14 52Q50 22 86 52Q50 36 14 52Z"/><path d="M28 40L23 31M40 34L38 24M60 34L62 24M72 40L77 31"/>',
+ voleur:'<path class="f" d="M10 46Q12 34 30 34Q44 34 50 42Q56 34 70 34Q88 34 90 46Q88 64 70 64Q57 64 50 55Q43 64 30 64Q12 64 10 46Z"/><ellipse class="b" cx="31" cy="48" rx="10" ry="6"/><ellipse class="b" cx="69" cy="48" rx="10" ry="6"/><path d="M10 44L3 36M11 50L4 60"/>',
+ salvateur:'<path d="M50 10L84 22V46C84 70 68 82 50 90C32 82 16 70 16 46V22Z"/><path d="M50 24V78M30 42H70"/>',
+ ancien:'<path d="M26 12H74M26 88H74M34 12C34 36 46 42 50 50C46 58 34 64 34 88M66 12C66 36 54 42 50 50C54 58 66 64 66 88"/><path class="f" d="M40 86Q50 66 60 86Z"/><path class="f" d="M41 32H59Q53 40 50 46Q47 40 41 32Z"/><path d="M50 52V68" stroke-width="2"/>',
+ idiot:'<path d="M26 70C24 52 18 38 8 30C26 30 38 42 42 54L50 24L58 54C62 42 74 30 92 30C82 38 76 52 74 70Z"/><rect x="24" y="70" width="52" height="12" rx="3"/><circle class="f" cx="8" cy="30" r="5"/><circle class="f" cx="50" cy="19" r="5"/><circle class="f" cx="92" cy="30" r="5"/>',
+ bouc:'<path d="M40 40C28 30 24 16 36 10M60 40C72 30 76 16 64 10" stroke-width="6"/><path d="M38 40H62L58 70L50 82L42 70Z"/><path d="M38 46L20 50L36 56M62 46L80 50L64 56"/><path d="M46 82L50 94L54 82"/><circle class="f" cx="44" cy="54" r="3"/><circle class="f" cx="56" cy="54" r="3"/>',
+ renard:'<path class="f" d="M50 86L36 72L14 58L26 52L20 12L42 34L50 32L58 34L80 12L74 52L86 58L64 72Z"/><path class="b" d="M50 86L36 72L14 58L32 58L50 70L68 58L86 58L64 72Z" opacity=".8"/><path class="b" d="M33 46L43 50L35 53ZM67 46L57 50L65 53Z"/><circle class="f" cx="50" cy="83" r="4"/>',
+ montreur:'<circle class="f" cx="28" cy="30" r="12"/><circle class="f" cx="72" cy="30" r="12"/><circle class="b" cx="28" cy="30" r="5"/><circle class="b" cx="72" cy="30" r="5"/><circle class="f" cx="50" cy="56" r="30"/><ellipse class="b" cx="50" cy="68" rx="14" ry="11"/><path class="f" d="M44 63H56L50 70Z"/><circle class="b" cx="39" cy="50" r="3.5"/><circle class="b" cx="61" cy="50" r="3.5"/>',
+ chevalier:'<path d="M50 8L57 18V64H43V18Z"/><path d="M28 64H72" stroke-width="7"/><path d="M50 68V84" stroke-width="7"/><circle class="f" cx="50" cy="90" r="5"/><circle class="f" cx="48" cy="30" r="2.5"/><circle class="f" cx="53" cy="42" r="3"/><circle class="f" cx="47" cy="54" r="2"/>',
+ servante:'<path d="M76 10L48 58" stroke-width="5"/><path d="M40 56L56 64L50 72L46 90H16L30 64Z"/><path d="M26 74L22 88M34 74L32 88M41 76L38 88"/>',
+ corbeau:'<path d="M12 80C30 75 52 73 76 78M30 76L21 63M58 75L66 88" stroke-width="5"/><path class="f" d="M6 19C14 16 22 15 28 15C34 10 42 11 46 16C54 26 68 40 80 58L94 88L86 90L70 70C62 70 52 68 44 64C36 58 31 48 31 36L28 30L10 30L27 26V23Z"/><circle class="b" cx="37" cy="19" r="2.6"/><path d="M42 33C52 40 61 52 67 64M50 44L60 48M54 52L64 56M77 66L87 86" style="stroke:var(--sf2);stroke-width:2.2"/><path d="M46 64L44 76M55 67L55 78" stroke-width="3.5"/>',
+ juge:'<g transform="rotate(-35 50 46)"><rect class="f" x="28" y="20" width="44" height="18" rx="4"/><rect class="f" x="46" y="38" width="8" height="44" rx="3"/></g><rect class="f" x="12" y="84" width="46" height="8" rx="2"/>',
+ soeurs:'<circle class="f" cx="34" cy="26" r="9"/><circle class="f" cx="66" cy="26" r="9"/><path class="f" d="M34 38L18 82H50ZM66 38L50 82H82Z"/><path d="M42 54H58"/>',
+ freres:'<circle class="f" cx="22" cy="30" r="8"/><circle class="f" cx="50" cy="26" r="8"/><circle class="f" cx="78" cy="30" r="8"/><path class="f" d="M11 84V54Q11 42 22 42Q33 42 33 54V84ZM39 84V50Q39 38 50 38Q61 38 61 50V84ZM67 84V54Q67 42 78 42Q89 42 89 54V84Z"/>',
+ enfant:'<ellipse class="f" cx="32" cy="66" rx="13" ry="11"/><circle class="f" cx="18" cy="49" r="5"/><circle class="f" cx="27" cy="41" r="5"/><circle class="f" cx="38" cy="41" r="5"/><circle class="f" cx="46" cy="49" r="5"/><path class="f" d="M71 34C80 34 84 46 82 60C80 76 76 88 68 88C60 88 58 78 60 64C61 52 61 34 71 34Z"/><circle class="f" cx="63" cy="25" r="4"/><circle class="f" cx="71" cy="22" r="3.4"/><circle class="f" cx="78" cy="24" r="3"/><circle class="f" cx="83" cy="29" r="2.6"/>',
+ chien_loup:'<circle cx="50" cy="44" r="26" stroke-width="8"/><circle class="b" cx="50" cy="18" r="3"/><circle class="b" cx="26" cy="44" r="3"/><circle class="b" cx="74" cy="44" r="3"/><circle class="b" cx="33" cy="26" r="3"/><circle class="b" cx="67" cy="26" r="3"/><path d="M50 70V77"/><circle class="f" cx="50" cy="85" r="8"/>',
+ gml:'<path class="f" d="M12 44Q50 8 88 44L80 48L74 42L68 56L62 44L56 46L50 60L44 46L38 44L32 56L26 42L20 48Z"/><path class="f" d="M12 62Q50 96 88 62L80 60L72 64L66 52L60 64L40 64L34 52L28 64L20 60Z"/>',
+ loup_blanc:'<path d="M50 88L40 78L30 72L33 66L22 60L18 18L36 34L50 30L64 34L82 18L78 60L67 66L70 72L60 78Z" style="fill:var(--ink)"/><path d="M31 48L44 53L35 56ZM69 48L56 53L65 56Z" style="fill:var(--red);stroke:none"/><path d="M44 70H56L50 77Z" style="fill:var(--bg);stroke:none"/>',
+ flute:'<rect x="22" y="30" width="9" height="58" rx="3"/><rect x="33" y="30" width="9" height="49" rx="3"/><rect x="44" y="30" width="9" height="40" rx="3"/><rect x="55" y="30" width="9" height="32" rx="3"/><path d="M18 42H68" stroke-width="5"/><circle class="f" cx="76" cy="28" r="5"/><path d="M80 28V8L90 12"/>',
+ ange:'<ellipse cx="50" cy="14" rx="15" ry="5"/><circle class="f" cx="50" cy="32" r="9"/><path class="f" d="M42 46H58L66 88H34Z"/><path class="f" d="M42 50C30 34 14 36 8 48C14 48 16 52 12 58C20 58 22 62 18 68C28 68 38 62 42 56ZM58 50C70 34 86 36 92 48C86 48 84 52 88 58C80 58 78 62 82 68C72 68 62 62 58 56Z"/>'
+};
+const mini=k=>`<svg viewBox="0 0 100 100" class="ic" aria-hidden="true">${ICON[k]}</svg>`;
+function art(k){return `<svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="70" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="75" cy="75" r="63" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/><g class="ic" transform="translate(30 30) scale(.9)">${ICON[k]}</g></svg>`}
+function cardHTML(k,extra){const x=R[k];return `<div class="rc ${CAMP[x.c].cls}"><div class="rc-top">${CAMP[x.c].n}</div>${art(k)}<div class="rc-name">${esc(x.n)}</div><p class="rc-d">${esc(x.d)}</p>${extra?`<ul>${extra}</ul>`:''}</div>`}
+function extraInfo(p){const l=[];const o=G.players.find(x=>x.lover&&x!==p);
+  if(p.lover&&o)l.push(`Tu es amoureux de ${o.name}.`);
+  if(p.wolf&&G.night>0)l.push(`La meute : ${names(wolves())}.`);
+  if(p.role==='chien_loup')l.push(p.wolf?'Tu as rejoint la meute.':G.night>0?'Tu es resté fidèle au village.':'');
+  if(p.role==='enfant'&&G.enfantModel!=null)l.push(p.wolf?'Ton modèle est mort : tu es désormais loup-garou.':`Ton modèle : ${P(G.enfantModel).name}.`);
+  if(p.role==='sorciere')l.push(`Potion de vie : ${p.life?'disponible':'utilisée'} · potion de mort : ${p.death?'disponible':'utilisée'}.`);
+  if(p.role==='ancien')l.push(p.ancien>0?'Tu peux encore survivre à une attaque des loups.':'Tu as déjà survécu à une attaque.');
+  if(p.charmed)l.push('Tu es charmé par le Joueur de flûte.');
+  if(p.orig!==p.role)l.push(`Ta carte de départ : ${R[p.orig].n}.`);
+  if(G.powersLost&&POWER.has(p.role))l.push('Tu as perdu ton pouvoir.');
+  return l.filter(Boolean).map(t=>`<li>${esc(t)}</li>`).join('')}
+
+const UI={
+  card:k=>cardHTML(k),
+  phase(k,label){document.documentElement.dataset.phase=k;$('#ph').textContent=label;amb.phase(k)},
+  wait(ms){const t=tok;return new Promise((res,rej)=>setTimeout(()=>t===tok?res():rej(STOP),ms))},
+  dark(){screen(narr(''))},
+  async announce(text,key){const t=tok;
+    if(cfg.voice){screen(narr(text));await voice(key,text)}
+    else if(cfg.night==='vocal')await new Promise(r=>{screen(narr(text,true));$('#nx').onclick=r});
+    else{screen(narr(text));await UI.wait(1500)}
+    live(t)},
+  choose(o){return new Promise(res=>{const n=o.n||1,sel=[];
+    if(!o.list.length&&!o.skip)return UI.info({...o,ok:'Continuer'}).then(()=>res([]));
+    screen(`${head(o)}<div class="plist">${o.list.map((x,i)=>`<button class="pi" data-i="${i}" aria-pressed="false"><span>${esc(x.label)}${x.sub?`<small>${esc(x.sub)}</small>`:''}</span></button>`).join('')}</div><div class="acts"><button class="btn" id="ok" disabled>${esc(o.ok||'Valider')}</button>${o.skip?`<button class="btn sec" id="sk">${esc(o.skip)}</button>`:''}</div>`);
+    const bs=[...app.querySelectorAll('.pi')],ok=$('#ok');
+    const upd=()=>{bs.forEach((b,i)=>{const on=sel.includes(i);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});ok.disabled=sel.length!==n};
+    bs.forEach((b,i)=>b.onclick=()=>{const k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else{if(n===1)sel.length=0;if(sel.length<n)sel.push(i)}upd()});
+    ok.onclick=()=>res(sel.map(i=>o.list[i].id??i));if(o.skip)$('#sk').onclick=()=>res([])})},
+  info(o){return new Promise(r=>{screen(`${head(o)}${o.html||''}<div class="acts"><button class="btn" id="ok">${esc(o.ok||'Continuer')}</button></div>`);$('#ok').onclick=()=>{r()};if(o.speak)voice(o.key,o.speak)})},
+  handoff(p,label){return new Promise(r=>{screen(`<div class="hand"><p class="kick">${esc(label)}</p><h2>Passe le téléphone à</h2><p class="who">${esc(p.name)}</p><p class="hint">Les autres ne regardent pas l’écran.</p><div class="acts"><button class="btn" id="ok">Je suis ${esc(p.name)}</button></div></div>`);$('#ok').onclick=()=>r()})},
+  async reveal(){
+    for(const p of G.players){await UI.handoff(p,'Distribution des cartes');
+      await new Promise(r=>{screen(`<p class="kick" style="text-align:center">${esc(p.name)}, voici ta carte</p>${cardHTML(p.role)}<div class="acts"><button class="btn" id="ok">Cacher et passer</button></div>`);$('#ok').onclick=()=>r()})}
+    const v=cfg.night==='vocal';
+    await UI.info({kick:'Tout le monde a sa carte',title:v?'Posez le téléphone au centre':'Gardez le téléphone à portée',text:v?(cfg.voice?'Le téléphone va mener la nuit à voix haute. Quand ton rôle est appelé, ouvre les yeux, prends le téléphone, agis, repose-le et referme les yeux.':'Le meneur lit les annonces à voix haute. Quand ton rôle est appelé, ouvre les yeux et prends le téléphone.'):'La nuit, le téléphone passe de voisin en voisin. Chacun fait son action secrète ou répond à une question, pour que personne ne devine qui agit.',ok:'Commencer la première nuit'})},
+  death(p,cause,hidden){const show=cfg.reveal&&!hidden;
+    return UI.info({kick:`${G.phase} · une victime`,title:p.name,text:CAUSE[cause](p.name),html:show?cardHTML(p.role):`<p class="hint">${hidden?'Sa carte part avec la Servante, sans être révélée.':'Sa carte reste cachée.'}</p>`,speak:CAUSE[cause](p.name)+(show?` Son rôle : ${rname(p)}.`:''),key:['death_'+cause,{n:p.name}].concat(cause==='chagrin'?[{p:'mort_chagrin_b'}]:[],show?[{k:'role_'+p.role,p:carteFile(p)}]:[{p:'carte_cachee'}])})},
+  async debate(){if(cfg.engine==='paul')voice('debat','Le village peut débattre… Que les accusations commencent !');const t0=tok,T={left:cfg.debate,run:false,iv:null,end:0},C=2*Math.PI*52,fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    for(;;){
+      const a=await new Promise(res=>{const al=alive(),dead=G.players.filter(p=>!p.alive),m=al.find(p=>p.maire);
+        screen(`${head({kick:G.phase,title:'Le village débat',text:'Accusez, défendez-vous, puis passez au vote.'})}
+        <div class="ring" id="rg"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52" fill="none" stroke-width="7"/><circle class="fg" id="fg" cx="60" cy="60" r="52" fill="none" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}"/></svg><div class="t" id="tt" role="timer"></div></div>
+        <div class="duo"><button class="btn" id="st"></button><button class="btn sec" id="rz">Recommencer</button></div>
+        <div class="panel" style="margin-top:16px"><b>${al.length} en vie</b><div class="who-list">${al.map(p=>`<span class="chip">${esc(p.name)}${p.maire?' · Maire':''}${p.idiot?' · ne vote plus':''}${p.id===G.corbeau?' · +2 Corbeau':''}</span>`).join('')}${dead.map(p=>`<span class="chip dead">${esc(p.name)}${cfg.reveal&&!p.hidden?' · '+esc(R[p.role].n):''}</span>`).join('')}</div>${m?`<p class="hint">${esc(m.name)} est Maire : sa voix compte double.</p>`:''}</div>
+        <div class="acts"><button class="btn red" id="vo">Passer au vote</button><button class="btn sec" id="cd">Revoir sa carte</button></div>`);
+        const upd=()=>{if(T.run)T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));const tt=$('#tt');if(!tt)return;tt.textContent=fmt(T.left);$('#fg').style.strokeDashoffset=C*(1-T.left/Math.max(1,cfg.debate));$('#rg').className='ring'+(T.left===0?' over':T.left<=15?' warn':'');$('#st').textContent=T.run?'Pause':T.left===0?'Temps écoulé':T.left<cfg.debate?'Reprendre':'Lancer le débat';$('#st').disabled=T.left===0;
+          if(T.run&&T.left===0){T.run=false;clearInterval(T.iv);try{navigator.vibrate?.([200,100,200])}catch(e){}voice('temps','Le temps est écoulé.');upd()}};
+        $('#st').onclick=()=>{if(T.run){T.run=false;clearInterval(T.iv)}else{T.run=true;T.end=Date.now()+T.left*1000;T.iv=setInterval(upd,250)}upd()};
+        $('#rz').onclick=()=>{T.run=false;clearInterval(T.iv);T.left=cfg.debate;upd()};
+        $('#vo').onclick=()=>res('vote');$('#cd').onclick=()=>res('card');upd()});
+      T.run=false;clearInterval(T.iv);live(t0);if(a==='vote')return;
+      const r=await UI.choose({kick:'Revoir sa carte',title:'Qui veut revoir sa carte ?',list:opts(alive()),ok:'Continuer',skip:'Annuler'});
+      if(r.length){const p=P(r[0]);await UI.handoff(p,'Revoir sa carte');await new Promise(res=>{screen(`<p class="kick" style="text-align:center">${esc(p.name)}</p>${cardHTML(p.role,extraInfo(p))}<div class="acts"><button class="btn" id="ok">Cacher</button></div>`);$('#ok').onclick=()=>res()})}
+      live(t0)}},
+  vote(){return new Promise(res=>{const a=alive(),c={},cb=G.corbeau!=null&&P(G.corbeau).alive?G.corbeau:null,m=a.find(p=>p.maire),judge=has('juge')&&!G.judgeUsed&&!deadPublic('juge');
+    a.forEach(p=>c[p.id]=p.id===cb?2:0);let top=[];
+    screen(`${head({kick:`${G.phase} · vote`,title:'Le village vote',text:`Votez à main levée, puis reportez les voix contre chaque joueur.${m?` La voix de ${m.name}, le Maire, compte double.`:''}`})}
+      <div class="panel">${a.map(p=>`<div class="vr"><div><b>${esc(p.name)}</b>${p.maire?'<span class="tag">Maire</span>':''}${p.idiot?'<span class="tag">ne vote plus</span>':''}${p.id===cb?'<span class="tag">+2 Corbeau</span>':''}</div><div class="stp"><button data-id="${p.id}" data-d="-1" aria-label="Une voix de moins contre ${esc(p.name)}">−</button><output id="v${p.id}">${c[p.id]}</output><button data-id="${p.id}" data-d="1" aria-label="Une voix de plus contre ${esc(p.name)}">+</button></div></div>`).join('')}</div>
+      <p class="sum" id="sum"></p>${judge?'<label class="tg"><span>Le Juge bègue réclame un second vote</span><input type="checkbox" id="jg"></label>':''}
+      <div class="acts"><button class="btn red" id="go"></button><button class="btn sec" id="no">Personne n’est éliminé</button><button class="btn sec" id="rz">Remettre les voix à zéro</button></div>`);
+    const upd=()=>{const mx=Math.max(0,...Object.values(c));top=mx>0?a.filter(p=>c[p.id]===mx):[];a.forEach(p=>$('#v'+p.id).textContent=c[p.id]);
+      $('#sum').textContent=!top.length?'Aucune voix pour l’instant':top.length===1?`${top[0].name} est désigné (${mx} voix)`:`Égalité entre ${names(top)}`;
+      const g=$('#go');g.disabled=!top.length;g.textContent=top.length>1?'Résoudre l’égalité':top.length?`Éliminer ${top[0].name}`:'Éliminer'};
+    app.querySelectorAll('.vr button').forEach(b=>b.onclick=()=>{const id=+b.dataset.id;c[id]=Math.max(0,c[id]+ +b.dataset.d);upd()});
+    const jg=()=>!!($('#jg')&&$('#jg').checked);
+    $('#go').onclick=()=>res(top.length===1?{kind:'elim',id:top[0].id,judge:jg()}:{kind:'tie',ids:top.map(p=>p.id),judge:jg()});
+    $('#no').onclick=()=>res({kind:'none',judge:jg()});
+    $('#rz').onclick=()=>{a.forEach(p=>c[p.id]=p.id===cb?2:0);upd()};upd()})},
+  end(o){const w=WIN[o.w];UI.phase(o.w==='loups'||o.w==='loup_blanc'?'night':'day','Fin de partie');voice('win_'+o.w,w.t+'.');
+    const top=(m)=>Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([id,n])=>`${P(+id).name} (${n})`).join(', ');
+    const ps=[...G.players].sort((x,y)=>y.alive-x.alive);
+    screen(`<div class="win ${w.c}"><p class="kick">Fin de partie après ${G.night} nuit${G.night>1?'s':''}</p><h2>${esc(w.t)}</h2><p>${esc(w.d)}</p></div>
+      <div class="panel"><h3>Les rôles de chacun</h3>${ps.map(p=>`<div class="res ${p.alive?'':'dead'}"><b>${esc(p.name)}</b><span class="${CAMP[R[p.role].c].cls}">${esc(R[p.role].n)}</span><small>${esc(p.alive?'Survivant':CAUSE[p.cause](p.name))}${p.lover?' · amoureux':''}${p.charmed?' · charmé':''}${p.maire?' · Maire':''}${p.orig!==p.role?' · au départ '+esc(R[p.orig].n):''}</small></div>`).join('')}
+      ${Object.keys(G.susp).length?`<p class="hint">Les plus soupçonnés la nuit : ${esc(top(G.susp))}.</p>`:''}${Object.keys(G.trust).length?`<p class="hint">Ceux qui inspiraient confiance : ${esc(top(G.trust))}.</p>`:''}
+      <details><summary>Ce qui s’est passé, nuit après nuit</summary><ol class="logl">${G.log.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details></div>
+      <div class="acts"><button class="btn" id="ag">Rejouer avec les mêmes joueurs</button><button class="btn sec" id="bk">Modifier les réglages</button></div>`);
+    $('#ag').onclick=startGame;$('#bk').onclick=quit;return new Promise(()=>{})}
+};
+
+/* ---- partie ---- */
+function startGame(){
+  const err=validComp(cfg.n,cfg.counts);const nm=cfg.names.slice(0,cfg.n).map((s,i)=>(s||'').trim()||`Joueur ${i+1}`);
+  const dup=nm.find((x,i)=>nm.findIndex(y=>y.toLowerCase()===x.toLowerCase())!==i);
+  if(err||dup){const e=$('#err');if(e)e.textContent=err||`Deux joueurs s’appellent « ${dup} ».`;return}
+  tok++;G=deal();G.token=tok;document.body.classList.add('ingame');$('#quit').hidden=false;$('#vx').hidden=false;voiceBtn();
+  actx();unlockAudio();amb.start();keepAwake();preload();
+  runGame().catch(e=>{console.error(e);screen(`${head({title:'Oups, la partie a planté',text:String(e&&e.message||e)})}<div class="acts"><button class="btn" id="bk">Retour aux réglages</button></div>`);$('#bk').onclick=quit});
+}
+function quit(){tok++;G=null;hush();amb.stop();try{wakeLock?.release()}catch(e){}setup()}
+const voiceBtn=()=>{$('#vx').textContent=cfg.voice?'Voix : oui':'Voix : non'};
+$('#vx').onclick=()=>{cfg.voice=!cfg.voice;save();voiceBtn();if(!cfg.voice)hush()};
+$('#quit').onclick=()=>{const b=$('#quit');if(b.dataset.c){delete b.dataset.c;b.textContent='Quitter';quit()}else{b.dataset.c=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.c;b.textContent='Quitter'},3000)}};
+
+/* ---- réglages ---- */
+function ensureCounts(){const c=cfg.counts;if(!c||validComp(cfg.n,c)||Object.keys(c).some(k=>!R[k]||(cfg.mode==='base'&&R[k].set!=='base'&&c[k])))cfg.counts=preset(cfg.n,cfg.mode)}
+function setCount(k,d){const c={...cfg.counts},st=R[k].g||1,v=(c[k]||0)+d*st;
+  if(v<(R[k].min||0)||v>maxOf(k,cfg.n))return;c[k]=v;let o=0;for(const x in c)if(x!=='villageois')o+=c[x];
+  const vil=cardsFor(cfg.n,c)-o;if(vil<0)return;c.villageois=vil;cfg.counts=c;save();renderComp()}
+function renderComp(){const c=cfg.counts,n=cfg.n,s=score(c),b=balance(s),pos=50+Math.max(-20,Math.min(20,s))*2.5,w=wolfCards(c);
+  const ids=Object.keys(R).filter(k=>cfg.mode==='special'||R[k].set==='base');
+  const row=k=>{const v=c[k]||0,st=R[k].g||1,free=(c.villageois||0)>=st||(k==='voleur'),cp=CAMP[R[k].c].cls,ess=k==='voyante'||k==='loup';
+    const ctl=k==='villageois'?`<div class="stp"><output aria-label="Villageois, calculé automatiquement">${v}</output></div>`:`<div class="stp"><button data-k="${k}" data-d="-1" ${v-st<(R[k].min||0)?'disabled':''} aria-label="Retirer ${esc(R[k].n)}">−</button><output>${v}</output><button data-k="${k}" data-d="1" ${v+st>maxOf(k,n)||!free?'disabled':''} aria-label="Ajouter ${esc(R[k].n)}">+</button></div>`;
+    return `<div class="rr ${v?'':'off'}"><div class="mc ${cp}">${mini(k)}</div><b class="rn">${esc(R[k].n)}${ess?'<span class="tag">indispensable</span>':''}${k==='villageois'?'<span class="tag">complète</span>':''}</b>${ctl}<small class="rd">${esc(R[k].d)}</small></div>`};
+  $('#comp').innerHTML=`<div class="row"><h3>Composition</h3><button class="lnk" id="rs">Composition conseillée</button></div>
+    <div class="bal">${esc(b.t)}</div><p class="hint">${esc(b.d)}</p><div class="meter" role="img" aria-label="Équilibre : ${esc(b.t)}"><i style="left:${pos}%"></i></div><div class="mlab"><span>Avantage loups</span><span>Avantage village</span></div>
+    <p class="cnt">${cardsFor(n,c)} cartes pour ${n} joueurs${c.voleur?', dont 2 au centre pour le Voleur':''} · ${w} carte${w>1?'s':''} de loup</p>
+    ${['village','loups','solo'].map(cp=>{const L=ids.filter(k=>R[k].c===cp);return L.length?`<h4 class="${CAMP[cp].cls}">${CAMP[cp].n}</h4>${L.map(row).join('')}`:''}).join('')}`;
+  $('#comp').querySelectorAll('.stp button').forEach(b=>b.onclick=()=>setCount(b.dataset.k,+b.dataset.d));
+  $('#rs').onclick=()=>{cfg.counts=preset(cfg.n,cfg.mode);save();renderComp()};
+  const e=$('#err');if(e)e.textContent=''}
+function renderNames(){$('#names').innerHTML=Array.from({length:cfg.n},(_,i)=>`<label class="nm"><span>${i+1}</span><input id="pn${i}" value="${esc(cfg.names[i]||'')}" placeholder="Joueur ${i+1}" maxlength="18" autocomplete="off" aria-label="Prénom du joueur ${i+1}"></label>`).join('');
+  $('#names').querySelectorAll('input').forEach((el,i)=>el.oninput=()=>{cfg.names[i]=el.value;save()})}
+function setup(){
+  document.body.classList.remove('ingame');UI.phase('night','');$('#quit').hidden=true;$('#vx').hidden=true;ensureCounts();
+  app.innerHTML=`<div class="setup"><div>
+    <h1>Loups-Garous de Thiercelieux</h1><p class="lead">Un seul téléphone pour tout le village : il distribue les cartes, mène la nuit et aide à compter les votes.</p>
+    <section class="panel"><div class="row"><h3>Joueurs</h3><div class="stp"><button id="nm" aria-label="Un joueur de moins">−</button><output id="nv">${cfg.n}</output><button id="np" aria-label="Un joueur de plus">+</button></div></div>
+      <p class="hint">Écrivez les prénoms dans l’ordre où vous êtes assis : le Renard, le Montreur d’ours et le Chevalier tiennent compte des voisins.</p><div class="names" id="names"></div></section>
+    <section class="panel"><h3>Édition</h3><div class="seg" id="ed"><button data-v="base">Classique</button><button data-v="special">Spéciale</button></div><p class="hint" id="edh"></p></section>
+    <section class="panel"><h3>La nuit</h3><div class="seg" id="nt"><button data-v="vocal">Narrateur vocal</button><button data-v="tour">Tour de table</button></div><p class="hint" id="nth"></p>
+      <label class="tg"><span>Voix du conteur</span><input type="checkbox" id="vo"></label>
+      <div class="fld"><label for="vs">Voix</label><select id="vs"></select><p class="hint" id="vsh"></p></div>
+      <div id="devo"><div class="sl"><label for="rt">Vitesse</label><input type="range" id="rt" min="0.6" max="1.4" step="0.02"><output id="rto"></output></div>
+      <div class="sl"><label for="pt">Ton</label><input type="range" id="pt" min="0.5" max="1.4" step="0.05"><output id="pto"></output></div></div>
+      <label class="tg"><span>Ambiance la nuit : vent et grillons</span><input type="checkbox" id="am"></label>
+      <button class="btn sec" id="tv">Écouter le conteur</button>
+      <details class="tips"><summary>Rendre la voix plus naturelle</summary><ul>
+        <li><b>iPhone et iPad</b> : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge « Thomas » en version améliorée. Choisis-la ensuite dans la liste ci-dessus.</li>
+        <li><b>Android</b> : Paramètres › Synthèse vocale › moteur Google › Installer les données vocales › Français (France), puis choisis une voix d’homme. Si la vitesse ne change pas, règle aussi « Débit de la parole » dans ces paramètres : certains téléphones ignorent celle de la page.</li>
+        <li><b>Ordinateur</b> : ouvre la page dans Microsoft Edge, qui propose des voix neuronales très naturelles, comme « Henri Online (Natural) ».</li></ul></details></section>
+    <section class="panel"><h3>Le jour</h3>
+      <label class="tg"><span>Élire un Maire le premier jour</span><input type="checkbox" id="mr"></label>
+      <label class="tg"><span>Révéler le rôle des morts</span><input type="checkbox" id="rv"></label>
+      <div class="row" style="min-height:52px"><span>Durée du débat</span><div class="stp"><button id="dm" aria-label="30 secondes de moins">−</button><output id="dv" style="min-width:3.2em"></output><button id="dp" aria-label="30 secondes de plus">+</button></div></div></section>
+  </div><div class="stick"><section class="panel" id="comp"></section><p class="err" id="err" role="alert"></p><button class="btn big" id="go">Distribuer les cartes</button></div></div>`;
+  const seg=(id,key,hint,txt)=>{const el=$('#'+id);const paint=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===cfg[key]));$('#'+hint).textContent=txt[cfg[key]]};
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(cfg[key]===b.dataset.v)return;cfg[key]=b.dataset.v;if(key==='mode')cfg.counts=preset(cfg.n,cfg.mode);save();paint();renderComp()});paint()};
+  seg('ed','mode','edh',{base:'Les huit cartes de la boîte de base : Villageois, Loups-Garous, Voyante, Sorcière, Chasseur, Cupidon, Petite Fille et Voleur.',special:'Ajoute les personnages des extensions Nouvelle Lune et Personnages : Salvateur, Ancien, Loup Blanc, Joueur de flûte, Renard et bien d’autres.'});
+  seg('nt','night','nth',{vocal:'Le téléphone est posé au centre et annonce la nuit à voix haute. Tout le monde ferme les yeux ; seul le rôle appelé se réveille et prend le téléphone.',tour:'Personne ne ferme les yeux. Le téléphone passe de main en main : chacun fait son action secrète, ou répond à une question leurre, pour que personne ne devine qui agit.'});
+  const chk=(id,key)=>{const el=$('#'+id);el.checked=!!cfg[key];el.onchange=()=>{cfg[key]=el.checked;save()}};chk('vo','voice');chk('mr','maire');chk('rv','reveal');chk('am','amb');
+  const fx=v=>'× '+(+v).toFixed(2).replace('.',',');
+  const pd=v=>v<.8?'très grave':v<.95?'grave':v<1.1?'normal':'aigu';
+  const paintS=()=>{$('#rt').value=cfg.rate;$('#rto').textContent=fx(cfg.rate);$('#pt').value=cfg.pitch;$('#pto').textContent=pd(+cfg.pitch)};paintS();
+  const sample=()=>{hush();actx();if(!useIA())unlockAudio();voice('sample','La nuit tombe sur Thiercelieux… Les volets se ferment. Le village s’endort.',true)};
+  $('#rt').oninput=e=>{cfg.rate=+e.target.value;save();paintS()};$('#rt').onchange=sample;
+  $('#pt').oninput=e=>{cfg.pitch=+e.target.value;save();paintS()};$('#pt').onchange=sample;
+  const fillV=()=>{const el=$('#vs');if(!el)return;const f=[...frVoices()].sort((a,b)=>vScore(b)-vScore(a));
+    const seen=new Set(),list=[],cnt={};for(const v of f){let n=vLabel(v);if(n==='Android'){cnt.a=(cnt.a||0)+1;n='Android '+cnt.a}if(seen.has(n))continue;seen.add(n);list.push([v,n])}
+    el.innerHTML=`<optgroup label="Conteurs"><option value="ia:paul">Paul (recommandé)</option></optgroup><optgroup label="Voix du téléphone"><option value="dev:">Automatique</option>`+list.map(([v,n])=>`<option value="dev:${esc(v.voiceURI)}">${esc(n)}</option>`).join('')+'</optgroup>';
+    el.value=useIA()?'ia:'+cfg.engine:'dev:'+(f.some(v=>v.voiceURI===cfg.voiceURI)?cfg.voiceURI:'');paintE()};
+  const paintE=()=>{$('#devo').hidden=useIA();$('#vsh').textContent=cfg.engine==='paul'?'Voix de Paul K, enregistrée avec ElevenLabs. Il lit aussi les prénoms de ta liste ; un prénom absent est lu par la voix du téléphone.':cfg.engine==='tom'?'Tom : conteur à la voix grave, enregistré à l’avance. Les prénoms s’affichent à l’écran au lieu d’être lus.':useIA()?'Pierre : conteur à la voix claire, enregistré à l’avance. Les prénoms s’affichent à l’écran au lieu d’être lus.':'Voix installée sur ce téléphone : elle lit aussi les prénoms, mais sa qualité dépend de l’appareil.'};
+  onVoices=fillV;fillV();$('#vs').onchange=e=>{const v=e.target.value;if(v.startsWith('ia:'))cfg.engine=v.slice(3);else{cfg.engine='device';cfg.voiceURI=v.slice(4)}save();paintE();sample()};
+  $('#tv').onclick=()=>{if(!('speechSynthesis' in window)){$('#tv').textContent='Voix indisponible sur ce navigateur';return}sample()};
+  const dv=()=>{$('#dv').textContent=`${Math.floor(cfg.debate/60)}:${String(cfg.debate%60).padStart(2,'0')}`};dv();
+  $('#dm').onclick=()=>{cfg.debate=Math.max(30,cfg.debate-30);save();dv()};$('#dp').onclick=()=>{cfg.debate=Math.min(900,cfg.debate+30);save();dv()};
+  const setN=d=>{const n=Math.max(NMIN,Math.min(NMAX,cfg.n+d));if(n===cfg.n)return;cfg.n=n;cfg.counts=preset(n,cfg.mode);$('#nv').textContent=n;save();renderNames();renderComp()};
+  $('#nm').onclick=()=>setN(-1);$('#np').onclick=()=>setN(1);
+  $('#go').onclick=startGame;renderNames();renderComp()}
+setup();
+}
+/* Jeu hors ligne une fois installé */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
